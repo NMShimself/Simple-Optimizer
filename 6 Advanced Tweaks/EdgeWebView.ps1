@@ -228,22 +228,6 @@ function Stop-EdgeUpdateServices {
     }
 }
 
-function Start-EdgeUpdateServices {
-    foreach ($name in @('edgeupdate', 'edgeupdatem')) {
-        $service = Get-Service -Name $name -ErrorAction SilentlyContinue
-        if ($null -eq $service -or $service.Status -ne 'Stopped' -or $service.StartType -eq 'Disabled') {
-            continue
-        }
-
-        try {
-            Start-Service -InputObject $service -ErrorAction Stop
-        }
-        catch {
-            Write-Host "  Could not start service '$name'." -ForegroundColor Yellow
-        }
-    }
-}
-
 function Get-WebViewInstallations {
     $installations = @()
     $roots = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:ProgramW6432, $env:LOCALAPPDATA)
@@ -443,8 +427,7 @@ function Restore-WebView2 {
 
     Write-Host 'Microsoft Edge WebView2 Runtime: Default...' -ForegroundColor Cyan
     Write-Host ''
-    Write-Host 'Stopping Edge Update services and WebView2 processes...' -ForegroundColor Cyan
-    Stop-EdgeUpdateServices
+    Write-Host 'Starting WebView2 processes...' -ForegroundColor Cyan
     Stop-WebViewProcesses | Out-Null
 
     foreach ($installation in (Get-WebViewInstallations)) {
@@ -465,8 +448,6 @@ function Restore-WebView2 {
         Remove-PolicyValue -Path $policyRoot -Name $installPolicy | Out-Null
         Remove-PolicyValue -Path $policyRoot -Name $updatePolicy | Out-Null
     }
-
-    Start-EdgeUpdateServices
 
     if (-not $script:HasErrors) {
         Write-Host "`nWebView2 Runtime is now set to default!" -ForegroundColor Green

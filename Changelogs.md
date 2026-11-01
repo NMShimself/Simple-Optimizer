@@ -4,5 +4,5 @@
 
 **14/10.2026 V1.6:**
 
-* 
+* Fixed "EdgeWebView.ps1"
 
