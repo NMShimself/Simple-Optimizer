@@ -1,4 +1,11 @@
 * Networking script doesn't change Maxconnectionsperserver \& Maxconnectionsper1\_0server
+* congestion control provider not changed.
+* connection speed not changed.
+* max SYN retransmission not changed.
+* initial to not changed
+* Allow the computer to turn off this device is not changed.
+
+
 
 
 
