@@ -1,0 +1,22 @@
+# =============================================================================
+# CODEOWNERS Configuration
+#
+# Syntax & Precedence
+# - Rules are evaluated from top to bottom
+# - The LAST matching pattern takes precedence (bottom-up override)
+# - Owner: @NMShimself (<310645647+NMShimself@users.noreply.github.com>)
+# =============================================================================
+
+# 1. Default Owner (Fallback for all files in the repository)
+*                                       @NMShimself
+
+# 2. Repository Configuration
+
+/.git/                                  @NMShimself
+/.github/                               @NMShimself
+/.gitignore                             @NMShimself
+/.gitattributes                         @NMShimself
+
+# 3. Documentation
+
+*.md                                    @NMShimself

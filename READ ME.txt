@@ -57,14 +57,16 @@ IMPORTANT:
 - In the NVIDIA App, go to "System" > "Performance" and enable automatic tuning if it is available on your system.
 
 4. SYSTEM TWEAKS
-- Open the "4 System Tweaks" folder and run all ".cmd" files.
+- Open the "4 System Tweaks" folder and run the .cmd files for the settings you want to change.
+- To undo changes, open the same .cmd file and choose the backup option.
 
 5. NETWORKING
 - Open the "5 Networking" folder and run "Optimize Networking.cmd" as administrator.
+- To undo changes, open the same .cmd file and choose the backup option.
 
 6. ADVANCED TWEAKS
-- Open the "6 Advanced Tweaks" folder and run "AllowScripts.cmd" as administrator first. This enables PowerShell scripts so the included .ps1 files can be executed more easily. When you are finished with the optimizer, run it again to disable the setting and restore the default behavior.
-- Run the included scripts as administrator.
+- Open the "6 Advanced Tweaks" folder and run the .cmd files for the tweaks you want.
+- To undo changes, open the same .cmd file and choose the backup option.
 
 7. CTT WINUTIL DEBLOAT
 - Open PowerShell as administrator and run:

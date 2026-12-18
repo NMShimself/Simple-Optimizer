@@ -5,19 +5,19 @@ title Disable Services and CrossDeviceResume
 :: Check for Administrator privileges
 fltmc >nul 2>&1
 if %errorlevel% neq 0 (
-    powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
-    exit /b
+	powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+	exit /b
 )
 cd /d "%~dp0"
 
 :: Dynamically find CrossDeviceResumeView.dll
 set "CROSS_DEVICE_FILE="
 for /d %%D in ("%SystemRoot%\SystemApps\MicrosoftWindows.Client.CBS_*") do (
-    if exist "%%D\CrossDeviceResumeView.dll" (
-        set "CROSS_DEVICE_FILE=%%D\CrossDeviceResumeView.dll"
-    ) else if exist "%%D\CrossDeviceResumeView.dll.bak" (
-        set "CROSS_DEVICE_FILE=%%D\CrossDeviceResumeView.dll"
-    )
+	if exist "%%D\CrossDeviceResumeView.dll" (
+		set "CROSS_DEVICE_FILE=%%D\CrossDeviceResumeView.dll"
+	) else if exist "%%D\CrossDeviceResumeView.dll.bak" (
+		set "CROSS_DEVICE_FILE=%%D\CrossDeviceResumeView.dll"
+	)
 )
 
 :menu
@@ -95,18 +95,18 @@ set "startup=%~2"
 set "label=%~3"
 sc query "%svc%" >nul 2>&1
 if !errorlevel! neq 0 (
-    echo [%svc%] Not found - skipped.
-    echo.
-    exit /b 0
+	echo [%svc%] Not found - skipped.
+	echo.
+	exit /b 0
 )
 
 echo [%svc%]
 sc stop "%svc%" >nul 2>&1
 sc config "%svc%" start= %startup% >nul 2>&1
 if !errorlevel! neq 0 (
-    echo Failed to change startup type.
+	echo Failed to change startup type.
 ) else (
-    echo Set to %label%.
+	echo Set to %label%.
 )
 echo.
 exit /b 0
@@ -115,18 +115,18 @@ exit /b 0
 set "svc=%~1"
 sc query "%svc%" >nul 2>&1
 if !errorlevel! neq 0 (
-    echo [%svc%] Not found - skipped.
-    echo.
-    exit /b 0
+	echo [%svc%] Not found - skipped.
+	echo.
+	exit /b 0
 )
 
 echo [%svc%]
 sc config "%svc%" start= auto >nul 2>&1
 if !errorlevel! neq 0 (
-    echo Failed to change startup type.
+	echo Failed to change startup type.
 ) else (
-    echo Set to Automatic.
-    sc start "%svc%" >nul 2>&1
+	echo Set to Automatic.
+	sc start "%svc%" >nul 2>&1
 )
 echo.
 exit /b 0
@@ -136,27 +136,27 @@ exit /b 0
 echo [CrossDeviceResume]
 
 if "!CROSS_DEVICE_FILE!"=="" (
-    echo Original directory not found - skipped.
-    echo.
-    exit /b 0
+	echo Original directory not found - skipped.
+	echo.
+	exit /b 0
 )
 
 if exist "!CROSS_DEVICE_FILE!.bak" (
-    if not exist "!CROSS_DEVICE_FILE!" (
-        echo Already disabled - backup file found.
-        echo.
-        exit /b 0
-    )
-    echo Original and backup files both exist - deleting old backup.
-    takeown /f "!CROSS_DEVICE_FILE!.bak" >nul 2>&1
-    icacls "!CROSS_DEVICE_FILE!.bak" /grant "%username%":F >nul 2>&1
-    del /f /q "!CROSS_DEVICE_FILE!.bak" >nul 2>&1
+	if not exist "!CROSS_DEVICE_FILE!" (
+		echo Already disabled - backup file found.
+		echo.
+		exit /b 0
+	)
+	echo Original and backup files both exist - deleting old backup.
+	takeown /f "!CROSS_DEVICE_FILE!.bak" >nul 2>&1
+	icacls "!CROSS_DEVICE_FILE!.bak" /grant "%username%":F >nul 2>&1
+	del /f /q "!CROSS_DEVICE_FILE!.bak" >nul 2>&1
 )
 
 if not exist "!CROSS_DEVICE_FILE!" (
-    echo Original file not found - skipped.
-    echo.
-    exit /b 0
+	echo Original file not found - skipped.
+	echo.
+	exit /b 0
 )
 
 echo Stopping related processes...
@@ -170,14 +170,14 @@ icacls "!CROSS_DEVICE_FILE!" /grant "%username%":F >nul 2>&1
 echo Renaming system DLL to .bak...
 ren "!CROSS_DEVICE_FILE!" "CrossDeviceResumeView.dll.bak" >nul 2>&1
 if !errorlevel! neq 0 (
-    echo Failed to rename the system DLL.
-    echo.
-    exit /b 1
+	echo Failed to rename the system DLL.
+	echo.
+	exit /b 1
 )
 if not exist "!CROSS_DEVICE_FILE!.bak" (
-    echo Backup file was not created.
-    echo.
-    exit /b 1
+	echo Backup file was not created.
+	echo.
+	exit /b 1
 )
 
 echo CrossDeviceResume disabled.
@@ -188,34 +188,34 @@ exit /b 0
 echo [CrossDeviceResume]
 
 if "!CROSS_DEVICE_FILE!"=="" (
-    echo Original directory not found - skipped.
-    echo.
-    exit /b 0
+	echo Original directory not found - skipped.
+	echo.
+	exit /b 0
 )
 
 if exist "!CROSS_DEVICE_FILE!.bak" (
-    if exist "!CROSS_DEVICE_FILE!" (
-        echo Original and backup files both exist - nothing was overwritten.
-        echo.
-        exit /b 1
-    )
-    echo Restoring original system DLL...
-    ren "!CROSS_DEVICE_FILE!.bak" "CrossDeviceResumeView.dll" >nul 2>&1
-    if !errorlevel! neq 0 (
-        echo Failed to restore the system DLL.
-        echo.
-        exit /b 1
-    )
-    if not exist "!CROSS_DEVICE_FILE!" (
-        echo Restored file could not be found.
-        echo.
-        exit /b 1
-    )
-    echo CrossDeviceResume restored.
+	if exist "!CROSS_DEVICE_FILE!" (
+		echo Original and backup files both exist - nothing was overwritten.
+		echo.
+		exit /b 1
+	)
+	echo Restoring original system DLL...
+	ren "!CROSS_DEVICE_FILE!.bak" "CrossDeviceResumeView.dll" >nul 2>&1
+	if !errorlevel! neq 0 (
+		echo Failed to restore the system DLL.
+		echo.
+		exit /b 1
+	)
+	if not exist "!CROSS_DEVICE_FILE!" (
+		echo Restored file could not be found.
+		echo.
+		exit /b 1
+	)
+	echo CrossDeviceResume restored.
 ) else if exist "!CROSS_DEVICE_FILE!" (
-    echo Already enabled - no backup file found.
+	echo Already enabled - no backup file found.
 ) else (
-    echo Neither original file nor backup was found.
+	echo Neither original file nor backup was found.
 )
 echo.
 exit /b 0

@@ -5,8 +5,8 @@ title Disable Network Services
 :: Check for Administrator privileges
 fltmc >nul 2>&1
 if %errorlevel% neq 0 (
-    powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
-    exit /b
+	powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+	exit /b
 )
 cd /d "%~dp0"
 
@@ -68,18 +68,18 @@ set "startup=%~2"
 set "label=%~3"
 sc query "%svc%" >nul 2>&1
 if !errorlevel! neq 0 (
-    echo [%svc%] Not found - skipped.
-    echo.
-    exit /b 0
+	echo [%svc%] Not found - skipped.
+	echo.
+	exit /b 0
 )
 
 echo [%svc%]
 sc stop "%svc%" >nul 2>&1
 sc config "%svc%" start= %startup% >nul 2>&1
 if !errorlevel! neq 0 (
-    echo Failed to change startup type.
+	echo Failed to change startup type.
 ) else (
-    echo Set to %label%.
+	echo Set to %label%.
 )
 echo.
 exit /b 0
@@ -88,18 +88,18 @@ exit /b 0
 set "svc=%~1"
 sc query "%svc%" >nul 2>&1
 if !errorlevel! neq 0 (
-    echo [%svc%] Not found - skipped.
-    echo.
-    exit /b 0
+	echo [%svc%] Not found - skipped.
+	echo.
+	exit /b 0
 )
 
 echo [%svc%]
 sc config "%svc%" start= auto >nul 2>&1
 if !errorlevel! neq 0 (
-    echo Failed to change startup type.
+	echo Failed to change startup type.
 ) else (
-    echo Set to Automatic.
-    sc start "%svc%" >nul 2>&1
+	echo Set to Automatic.
+	sc start "%svc%" >nul 2>&1
 )
 echo.
 exit /b 0
