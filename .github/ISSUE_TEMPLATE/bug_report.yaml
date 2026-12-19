@@ -1,0 +1,59 @@
+name: Bug Report
+description: Report a broken tweak, script error, or unintended Windows change
+labels: ["bug"]
+body:
+  - type: input
+    id: script
+    attributes:
+      label: Affected Script
+      description: Which `.cmd` script or menu option caused the issue?
+      placeholder: "e.g. Services/Telemetry.cmd - Option 1"
+    validations:
+      required: true
+
+  - type: input
+    id: win_version
+    attributes:
+      label: Windows 11 Version / Build
+      description: Run `winver` to check your exact version and build number.
+      placeholder: "e.g. Windows 11 24H2 (Build 26100.xxxx)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact steps or menu options selected before the issue occurred.
+      placeholder: |
+        1. Run '...' as Administrator
+        2. Select option '...'
+        3. Restart PC -> error occurs
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error Output / Screenshots (Optional)
+      description: Paste any console output or drag-and-drop screenshots here.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission Checklist
+      options:
+        - label: I tested this on the latest version from `main`.
+          required: true
+        - label: I checked existing Issues to make sure this isn't a duplicate.
+          required: true
+        - label: This is not an expected side effect of an option labeled `(CAUTION)`.
+          required: true
