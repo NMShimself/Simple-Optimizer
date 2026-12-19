@@ -1,0 +1,159 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate structure, binaries, .cmd encoding & CRLF
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import sys
+
+          errors = []
+          root = pathlib.Path(".")
+          optimizer = root / "optimizer"
+
+          # 1. Release-Pflichtdateien & Symlink-Check (spiegelt release.yml)
+          if not optimizer.is_dir() or optimizer.is_symlink():
+              errors.append("Missing directory (or unexpected symlink): optimizer/")
+
+          for req in ["optimizer/README.txt", "LICENSE", "CHANGELOG.md"]:
+              p = root / req
+              if not p.is_file() or p.is_symlink():
+                  errors.append(f"Missing required file (or symlink): {req}")
+
+          if optimizer.is_dir():
+              for p in optimizer.rglob("*"):
+                  if p.is_symlink():
+                      errors.append(f"Unexpected symlink in optimizer/: {p}")
+
+          # 2. Keine Binärdateien oder Archive in optimizer/
+          blocked_ext = {
+              ".exe", ".dll", ".msi", ".msix", ".com", ".scr",
+              ".vbs", ".lnk", ".zip", ".7z", ".rar", ".tar", ".gz",
+          }
+          if optimizer.is_dir():
+              for p in optimizer.rglob("*"):
+                  if p.is_file() and p.suffix.lower() in blocked_ext:
+                      errors.append(f"Disallowed binary/archive file in optimizer/: {p}")
+
+          # 3. .cmd / .bat: UTF-8 ohne BOM, 100% CRLF, keine Merge-Marker
+          for pattern in ("*.cmd", "*.bat"):
+              for p in root.rglob(pattern):
+                  if ".git" in p.parts or not p.is_file():
+                      continue
+                  data = p.read_bytes()
+
+                  if data.startswith(b"\xef\xbb\xbf"):
+                      errors.append(f"{p}: UTF-8 BOM detected (breaks line 1 in cmd.exe)")
+                  elif data.startswith((b"\xff\xfe", b"\xfe\xff")):
+                      errors.append(f"{p}: UTF-16 BOM detected (use UTF-8 without BOM)")
+
+                  try:
+                      text = data.decode("utf-8")
+                  except UnicodeDecodeError as exc:
+                      errors.append(f"{p}: Not valid UTF-8 ({exc})")
+                      continue
+
+                  # Prüft auf bloßes LF (\n ohne \r davor) oder einzelnes CR
+                  without_crlf = data.replace(b"\r\n", b"")
+                  if b"\n" in without_crlf or b"\r" in without_crlf:
+                      errors.append(f"{p}: Non-CRLF line endings found (must be 100% CRLF)")
+
+                  for idx, line in enumerate(text.splitlines(), start=1):
+                      if line.startswith(("<<<<<<< ", ">>>>>>> ")):
+                          errors.append(f"{p}:{idx}: Git merge conflict marker found")
+
+          if errors:
+              print("CI validation failed:\n")
+              for err in errors:
+                  print(f"  - {err}")
+              sys.exit(1)
+
+          print("All structure, binary, encoding, and CRLF checks passed.")
+          PY
+
+      - name: Validate YAML files in .github/
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if python3 -c "import yaml" 2>/dev/null; then
+            PY="python3"
+          else
+            python3 -m venv "$RUNNER_TEMP/yaml-venv"
+            "$RUNNER_TEMP/yaml-venv/bin/pip" install --quiet pyyaml
+            PY="$RUNNER_TEMP/yaml-venv/bin/python"
+          fi
+
+          "$PY" - <<'PY'
+          import pathlib
+          import sys
+          import yaml
+
+          errors = []
+          for p in sorted(pathlib.Path(".github").rglob("*")):
+              if p.is_file() and p.suffix.lower() in {".yml", ".yaml"}:
+                  try:
+                      with p.open("r", encoding="utf-8") as fh:
+                          yaml.safe_load(fh)
+                  except Exception as exc:
+                      errors.append(f"{p}: {exc}")
+
+          if errors:
+              print("YAML validation failed:\n")
+              for err in errors:
+                  print(f"  - {err}")
+              sys.exit(1)
+
+          print("All .github YAML files are valid.")
+          PY
+
+      - name: Static syntax check for standalone .ps1 files (if any)
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Recurse -File -Filter "*.ps1"
+          if (-not $files) {
+            Write-Host "No standalone .ps1 files found — skipping."
+            exit 0
+          }
+
+          $hasErrors = $false
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$parseErrors)
+            if ($parseErrors.Count -gt 0) {
+              $hasErrors = $true
+              foreach ($err in $parseErrors) {
+                Write-Host "::error file=$($file.FullName),line=$($err.Extent.StartLineNumber)::$($err.Message)"
+              }
+            }
+          }
+
+          if ($hasErrors) { exit 1 }
+          Write-Host "All .ps1 files parsed cleanly."

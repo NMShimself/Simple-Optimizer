@@ -1,0 +1,3 @@
+- Go to "Tweaks" and enable the options shown in the reference pictures in the "7 CTT Winutil debloat" folder.
+
+- You can create a Restore Point if preferred.

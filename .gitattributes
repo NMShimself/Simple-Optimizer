@@ -1,0 +1,4 @@
+* text=auto eol=crlf
+
+*.png -text !eol
+*.pow -text !eol

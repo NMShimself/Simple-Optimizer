@@ -1,0 +1,27 @@
+name: Tweak / Feature Request
+description: Suggest a new Windows 11 tweak or improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add or improve?
+      description: Explain what the tweak/feature does and why it's useful.
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical
+    attributes:
+      label: Technical Details & Sources
+      description: Include the exact Registry keys, services, or PowerShell commands and link official Microsoft/vendor documentation if available.
+    validations:
+      required: true
+
+  - type: textarea
+    id: restore
+    attributes:
+      label: How to Restore / Revert to Default
+      description: Every tweak in Simple Optimizer must be reversible. How is this cleanly reverted to Windows defaults?
+    validations:
+      required: true
