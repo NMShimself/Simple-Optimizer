@@ -19,4 +19,10 @@
 
 # 3. Documentation
 
+/LICENSE
+/docs/
 *.md                                    @NMShimself
+
+# 4. Source files
+
+*.cmd									@NMShimself

@@ -11,20 +11,26 @@ if %errorlevel% neq 0 (
 cd /d "%~dp0"
 
 :menu
+set "manualSelection="
 cls
 echo =====================================
 echo System Maintenance
 echo =====================================
 echo.
 echo 1. Run System Cleanup (Recommended)
+echo 4. Manual (Choose Cleanup Steps)
 echo 0. Exit
 echo.
 
-choice /c 10 /n /m "Select Option: "
+choice /c 104 /n /m "Select Option: "
 set "choiceErr=!errorlevel!"
 
 if !choiceErr! equ 1 goto clean
 if !choiceErr! equ 2 exit /b
+if !choiceErr! equ 3 (
+	set "manualSelection=1"
+	goto clean
+)
 
 goto menu
 
@@ -35,32 +41,64 @@ echo Running System Cleanup...
 echo =====================================
 echo.
 
-echo Cleaning temporary files...
-del /q /f /s "%TEMP%\*" >nul 2>&1
-rd /s /q "%TEMP%" >nul 2>&1
-mkdir "%TEMP%" >nul 2>&1
-
-del /q /f /s "C:\Windows\Temp\*" >nul 2>&1
-rd /s /q "C:\Windows\Temp" >nul 2>&1
-mkdir "C:\Windows\Temp" >nul 2>&1
-
-echo Cleaning Windows Prefetch...
-del /q /f /s "C:\Windows\Prefetch\*" >nul 2>&1
-
-echo Cleaning SoftwareDistribution (Windows Update Cache)...
-net stop wuauserv >nul 2>&1
-del /q /f /s "C:\Windows\SoftwareDistribution\Download\*" >nul 2>&1
-net start wuauserv >nul 2>&1
-
-echo Flushing DNS Cache...
-ipconfig /flushdns >nul 2>&1
-
-echo Clearing Event Logs (this may take a moment)...
-for /F "tokens=*" %%1 in ('wevtutil.exe el') do wevtutil.exe cl "%%1" >nul 2>&1
+call :RunStep CleanUserTemp "Clean user temporary files?"
+call :RunStep CleanWindowsTemp "Clean Windows temporary files?"
+call :RunStep CleanPrefetch "Clean Windows Prefetch?"
+call :RunStep CleanUpdateCache "Clean the Windows Update download cache?"
+call :RunStep FlushDns "Flush the DNS cache?"
+call :RunStep ClearEventLogs "Permanently clear Windows event logs?"
 
 echo.
 echo ======================
 echo Cleanup complete!
 echo ======================
 pause
+exit /b
+
+:RunStep
+if defined manualSelection (
+	choice /c YN /n /m "%~2 (Y/N): "
+	if !errorlevel! neq 1 (
+		echo Skipped.
+		echo.
+		exit /b 0
+	)
+)
+call :%~1
+exit /b
+
+:CleanUserTemp
+echo Cleaning user temporary files...
+del /q /f /s "%TEMP%\*" >nul 2>&1
+rd /s /q "%TEMP%" >nul 2>&1
+mkdir "%TEMP%" >nul 2>&1
+exit /b
+
+:CleanWindowsTemp
+echo Cleaning Windows temporary files...
+del /q /f /s "C:\Windows\Temp\*" >nul 2>&1
+rd /s /q "C:\Windows\Temp" >nul 2>&1
+mkdir "C:\Windows\Temp" >nul 2>&1
+exit /b
+
+:CleanPrefetch
+echo Cleaning Windows Prefetch...
+del /q /f /s "C:\Windows\Prefetch\*" >nul 2>&1
+exit /b
+
+:CleanUpdateCache
+echo Cleaning SoftwareDistribution (Windows Update Cache)...
+net stop wuauserv >nul 2>&1
+del /q /f /s "C:\Windows\SoftwareDistribution\Download\*" >nul 2>&1
+net start wuauserv >nul 2>&1
+exit /b
+
+:FlushDns
+echo Flushing DNS Cache...
+ipconfig /flushdns >nul 2>&1
+exit /b
+
+:ClearEventLogs
+echo Clearing Event Logs (this may take a moment)...
+for /F "tokens=*" %%1 in ('wevtutil.exe el') do wevtutil.exe cl "%%1" >nul 2>&1
 exit /b
