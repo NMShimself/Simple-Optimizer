@@ -37,6 +37,78 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
+      - name: Extract changelog notes for tag
+        id: changelog
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+          import sys
+
+          tag = os.environ["TAG"].strip()
+          ver = tag[1:] if tag.startswith("v") else tag
+          ver_escaped = re.escape(ver)
+
+          changelog_path = pathlib.Path("CHANGELOG.md")
+          if not changelog_path.is_file() or changelog_path.is_symlink():
+              print("CHANGELOG.md not found (or is a symlink).", file=sys.stderr)
+              sys.exit(1)
+
+          lines = changelog_path.read_text(encoding="utf-8-sig").splitlines()
+
+          # Matcht z. B. "## v1.0", "## [v1.0] - 2026-12-19", "## [1.0]", "## Release v1.0"
+          header_re = re.compile(
+              rf"^##\s+(?:(?:Release|Version)\s+)?(?:\[v?{ver_escaped}\]|v?{ver_escaped})(?:\s|$|[:(])",
+              re.IGNORECASE,
+          )
+          next_section_re = re.compile(r"^##\s+")
+          ref_link_re = re.compile(r"^\[[^\]]+\]:\s+https?://")
+          sub_heading_re = re.compile(r"^#{3,6}\s+")
+
+          collecting = False
+          collected = []
+          in_code_block = False
+
+          for line in lines:
+              if not collecting:
+                  if header_re.match(line):
+                      collecting = True
+                  continue
+
+              if line.strip().startswith("```"):
+                  in_code_block = not in_code_block
+
+              if not in_code_block and (next_section_re.match(line) or ref_link_re.match(line)):
+                  break
+
+              # Stuft ### auf ## hoch, damit GitHub große WinUtil-Überschriften rendert
+              if not in_code_block and sub_heading_re.match(line):
+                  line = line[1:]
+
+              collected.append(line)
+
+          body = "\n".join(collected).strip()
+          if not collecting or not body:
+              print(
+                  f"No matching changelog entry found for {tag} in CHANGELOG.md. "
+                  f"Add a section like '## {tag}' or '## [{ver}]' before tagging.",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+
+          notes_path = pathlib.Path(os.environ["RUNNER_TEMP"]) / f"release-notes-{tag}.md"
+          notes_path.write_text(body + "\n", encoding="utf-8")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"notes={notes_path}\n")
+
+          print(f"Extracted release notes for {tag} from CHANGELOG.md.")
+          PY
+
       - name: Package optimizer
         id: package
         shell: bash
@@ -74,22 +146,15 @@ jobs:
 
           unzip -tq "$RUNNER_TEMP/$name.zip"
 
-          (
-            cd "$RUNNER_TEMP"
-            sha256sum "$name.zip" > "$name.zip.sha256"
-          )
+          printf 'archive=%s\n' "$RUNNER_TEMP/$name.zip" >> "$GITHUB_OUTPUT"
 
-          printf 'archive=%s\nchecksum=%s\n' \
-            "$RUNNER_TEMP/$name.zip" \
-            "$RUNNER_TEMP/$name.zip.sha256" >> "$GITHUB_OUTPUT"
-
-      - name: Create draft release
+      - name: Publish release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           ARCHIVE: ${{ steps.package.outputs.archive }}
-          CHECKSUM: ${{ steps.package.outputs.checksum }}
+          NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
           set -euo pipefail
 
@@ -103,16 +168,16 @@ jobs:
           args=(
             "$TAG"
             "$ARCHIVE"
-            "$CHECKSUM"
             --repo "$GITHUB_REPOSITORY"
             --verify-tag
-            --draft
-            --title "Simple Optimizer $TAG"
-            --generate-notes
+            --title "Release $TAG"
+            --notes-file "$NOTES"
           )
 
           if [[ "$TAG" == *-* ]]; then
             args+=(--prerelease --latest=false)
+          else
+            args+=(--latest)
           fi
 
           # Existing releases are never overwritten.
