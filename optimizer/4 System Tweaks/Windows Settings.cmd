@@ -137,134 +137,167 @@ function Remove-EmptyBackupKeys($Tweak) {
 	}
 }
 
-function Get-TweakPlan {
-	# Transparency Effects OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'EnableTransparency' DWord 0
+function Confirm-TweakGroup([string]$Label) {
+	Write-Host "${Label}? (Y/N): " -NoNewline
+	do {
+		$answer = [Console]::ReadKey($true).KeyChar
+	} until ($answer -in 'Y', 'N')
+	Write-Host $answer
+	return $answer -eq 'Y'
+}
 
-	# Start-Menu Settings
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_TrackDocs' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_AccountNotifications' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_IrisRecommendations' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_RecoPersonalizedSites' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_TrackProgs' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_ShowRecentlyAddedApps' DWord 1
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start' 'VisiblePlaces' Binary '86087352aa5143429f7b2776584659d4'
+function Get-TweakPlan([switch]$Manual) {
+	$groups = [ordered]@{
+		'Turn off transparency effects' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'EnableTransparency' DWord 0
+		}
+		'Apply Start menu preferences' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_TrackDocs' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_AccountNotifications' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_IrisRecommendations' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_RecoPersonalizedSites' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_TrackProgs' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Start_ShowRecentlyAddedApps' DWord 1
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start' 'VisiblePlaces' Binary '86087352aa5143429f7b2776584659d4'
+		}
+		'Turn off Delivery Optimization peer downloads' = {
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config' 'DODownloadMode' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Settings' 'DownloadMode' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization' 'DODownloadMode' DWord 0
+		}
+		'Turn off app sharing across devices' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP' 'CdpSessionUserAuthzPolicy' DWord 0
+		}
+		'Reduce recommendations, offers and activity sharing' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' 'Enabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\International\User Profile' 'HttpAcceptLanguageOptOut' DWord 1
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Privacy' 'TailoredExperiencesWithDiagnosticDataEnabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Privacy\ActivityFeed' 'PublishUserActivities' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-338393Enabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-353694Enabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-353696Enabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SystemSettings\AccountNotifications' 'EnableAccountNotifications' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization\TrainedDataStore' 'HarvestContacts' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization\TrainedDataStore' 'HarvestTextInput' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Personalization\Settings' 'AcceptedPrivacyPolicy' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\EdgeUI' 'DisableMFUTracking' DWord 1
+			New-RegistryTweak 'HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\EdgeUI' 'DisableMFUTracking' DWord 1
+		}
+		'Turn off inking and typing personalization' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization' 'RestrictImplicitInkCollection' DWord 1
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization' 'RestrictImplicitTextCollection' DWord 1
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CPSS\Store\InkingAndTypingPersonalization' 'Value' DWord 0
+		}
+		'Restrict diagnostics and feedback' = {
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'AllowTelemetry' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Siuf\Rules' 'NumberOfSIUFInPeriod' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' 'LetAppsGetDiagnosticInfo' DWord 2
+		}
+		'Block access to Windows text and image generation' = {
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' 'LetAppsAccessSystemAIModels' DWord 2
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI' 'Value' String 'Deny'
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI' 'Value' String 'Deny'
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels' 'Value' String 'Deny'
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels' 'Value' String 'Deny'
+		}
+		'Turn off Bing and account search' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search' 'BingSearchEnabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search' 'AllowCloudSearch' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsMSACloudSearchEnabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsAADCloudSearchEnabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsDynamicSearchBoxEnabled' DWord 0
+		}
+		'Turn off Cross-Device Resume' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP' 'RomeSdkChannelUserAuthzPolicy' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP' 'EnableRemoteLaunchToast' DWord 1
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'EnabledStateOptions' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'EnabledState' DWord 1
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'Variant' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'VariantPayload' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'VariantPayloadKind' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'TelemetryFlags' DWord 1
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration' 'IsResumeAllowed' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration' 'IsOneDriveResumeAllowed' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\default\Connectivity\DisableCrossDeviceResume' 'value' DWord 1
+		}
+		'Turn off Nearby Sharing' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP' 'NearShareChannelUserAuthzPolicy' DWord 0
+		}
+		'Turn off suggested actions' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'DisableSuggestedActions' DWord 1
+		}
+		'Turn off AutoPlay' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers' 'DisableAutoplay' DWord 1
+		}
+		'Turn off Dynamic Lighting' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Lighting' 'AmbientLightingEnabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Lighting' 'EffectType' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Lighting' 'EffectMode' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Lighting' 'ControlledByForegroundApp' DWord 0
+		}
+		'Turn on Game Mode' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\GameBar' 'AutoGameModeEnabled' DWord 1
+		}
+		'Turn off Game DVR and capture' = {
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\GameDVR' 'AllowGameDVR' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR' 'AppCaptureEnabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\System\GameConfigStore' 'GameDVR_Enabled' DWord 0
+		}
+		'Turn off Game Bar controller shortcuts' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\SOFTWARE\Microsoft\GameBar' 'UseNexusForGameBarEnabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\SOFTWARE\Microsoft\GameBar' 'GamepadNexusChordEnabled' DWord 0
+		}
+		'Turn on GPU scheduling and windowed game optimizations' = {
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' DWord 2
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\DirectX\UserGpuPreferences' 'DirectXUserGlobalSettings' String 'SwapEffectUpgradeEnable=1;'
+		}
+		'Turn off mobile device integration' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Mobility' 'CrossDeviceEnabled' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Mobility' 'OptedIn' DWord 0
+		}
+		'Turn on dark mode' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'AppsUseLightTheme' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'SystemUsesLightTheme' DWord 0
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'ColorPrevalence' DWord 0
+		}
+		'Turn off mouse acceleration and the background polling cap' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\Mouse' 'MouseSpeed' String '0'
+			New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\Mouse' 'MouseThreshold1' String '0'
+			New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\Mouse' 'MouseThreshold2' String '0'
+			New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\Mouse' 'MouseSensitivity' String '10'
+			New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\Mouse' 'RawMouseThrottleEnabled' DWord 0
+		}
+		'Turn off ink and touch prediction' = {
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\TouchPrediction' 'Latency' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\TouchPrediction' 'SampleTime' DWord 0
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace' 'AllowWindowsInkWorkspace' DWord 0
+		}
+		'Turn off OneDrive sync' = {
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\OneDrive' 'DisableFileSyncNGSC' DWord 1
+		}
+		'Show file name extensions' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'HideFileExt' DWord 0
+		}
+		'Show hidden files and folders' = {
+			New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'Hidden' DWord 1
+		}
+		'Enable long paths for supported apps' = {
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem' 'LongPathsEnabled' DWord 1
+		}
+		'Enable BSoD Verbose Mode' = {
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CrashControl' 'DisplayParameters' DWord 1
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CrashControl' 'DisableEmoticon' DWord 1
+		}
+		'Enable Logon Verbose Mode' = {
+			New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'VerboseStatus' DWord 1
+		}
+	}
 
-	# Delivery Optimization OFF
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config' 'DODownloadMode' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Settings' 'DownloadMode' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization' 'DODownloadMode' DWord 0
-
-	# Apps sharing OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP' 'CdpSessionUserAuthzPolicy' DWord 0
-
-	# Recommendations & offers OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' 'Enabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\International\User Profile' 'HttpAcceptLanguageOptOut' DWord 1
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Privacy' 'TailoredExperiencesWithDiagnosticDataEnabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Privacy\ActivityFeed' 'PublishUserActivities' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-338393Enabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-353694Enabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' 'SubscribedContent-353696Enabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SystemSettings\AccountNotifications' 'EnableAccountNotifications' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization\TrainedDataStore' 'HarvestContacts' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization\TrainedDataStore' 'HarvestTextInput' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Personalization\Settings' 'AcceptedPrivacyPolicy' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\EdgeUI' 'DisableMFUTracking' DWord 1
-	New-RegistryTweak 'HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\EdgeUI' 'DisableMFUTracking' DWord 1
-
-	# Inking & Typing OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization' 'RestrictImplicitInkCollection' DWord 1
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization' 'RestrictImplicitTextCollection' DWord 1
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CPSS\Store\InkingAndTypingPersonalization' 'Value' DWord 0
-
-	# Diagnostics & Feedback OFF
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'AllowTelemetry' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Siuf\Rules' 'NumberOfSIUFInPeriod' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' 'LetAppsGetDiagnosticInfo' DWord 2
-
-	# Text and image generation OFF
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' 'LetAppsAccessSystemAIModels' DWord 2
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI' 'Value' String 'Deny'
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI' 'Value' String 'Deny'
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels' 'Value' String 'Deny'
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels' 'Value' String 'Deny'
-
-	# Bing & Account search OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search' 'BingSearchEnabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search' 'AllowCloudSearch' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsMSACloudSearchEnabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsAADCloudSearchEnabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsDynamicSearchBoxEnabled' DWord 0
-
-	# Cross Resume OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP' 'RomeSdkChannelUserAuthzPolicy' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP' 'NearShareChannelUserAuthzPolicy' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP' 'EnableRemoteLaunchToast' DWord 1
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'EnabledStateOptions' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'EnabledState' DWord 1
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'Variant' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'VariantPayload' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'VariantPayloadKind' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\System\ControlSet001\Control\FeatureManagement\Overrides\8\1387020943' 'TelemetryFlags' DWord 1
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration' 'IsResumeAllowed' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration' 'IsOneDriveResumeAllowed' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\default\Connectivity\DisableCrossDeviceResume' 'value' DWord 1
-
-	# Nearby Share OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP' 'NearShareChannelUserAuthzPolicy' DWord 0
-
-	# Actions OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'DisableSuggestedActions' DWord 1
-
-	# Autoplay OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers' 'DisableAutoplay' DWord 1
-
-	# Dynamic Lighting OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Lighting' 'AmbientLightingEnabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Lighting' 'EffectType' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Lighting' 'EffectMode' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Lighting' 'ControlledByForegroundApp' DWord 0
-
-	# Game Mode ON
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\GameBar' 'AutoGameModeEnabled' DWord 1
-
-	# GameDVR OFF
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\GameDVR' 'AllowGameDVR' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR' 'AppCaptureEnabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\System\GameConfigStore' 'GameDVR_Enabled' DWord 0
-
-	# Game Bar OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\SOFTWARE\Microsoft\GameBar' 'UseNexusForGameBarEnabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\SOFTWARE\Microsoft\GameBar' 'GamepadNexusChordEnabled' DWord 0
-
-	# HAGS ON & Windowed games optimization
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' DWord 2
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\DirectX\UserGpuPreferences' 'DirectXUserGlobalSettings' String 'SwapEffectUpgradeEnable=1;'
-
-	# Mobile Devices OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Mobility' 'CrossDeviceEnabled' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Mobility' 'OptedIn' DWord 0
-
-	# Dark Mode ON
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'AppsUseLightTheme' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'SystemUsesLightTheme' DWord 0
-	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'ColorPrevalence' DWord 0
-
-	# Mouse Acceleration & Background Polling Rate Cap OFF
-	New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\Mouse' 'MouseSpeed' String '0'
-	New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\Mouse' 'MouseThreshold1' String '0'
-	New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\Mouse' 'MouseThreshold2' String '0'
-	New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\Mouse' 'MouseSensitivity' String '10'
-	New-RegistryTweak 'HKEY_CURRENT_USER\Control Panel\Mouse' 'RawMouseThrottleEnabled' DWord 0
-
-	# Ink & Touch prediction OFF
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\TouchPrediction' 'Latency' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\TouchPrediction' 'SampleTime' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace' 'AllowWindowsInkWorkspace' DWord 0
-
-	# OneDrive Sync OFF
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\OneDrive' 'DisableFileSyncNGSC' DWord 1
+	foreach ($group in $groups.GetEnumerator()) {
+		if (-not $Manual -or (Confirm-TweakGroup $group.Key)) {
+			& $group.Value
+		}
+	}
 }
 
 function Test-RegistryState($Actual, $Expected) {
@@ -421,12 +454,13 @@ function Invoke-TweakMenu {
 	Write-Host ''
 	Write-Host '1. Apply Tweaks'
 	Write-Host '3. Backup (Restore Previous Settings)'
+	Write-Host '4. Manual (Choose Tweaks)'
 	Write-Host '0. Exit'
 	Write-Host ''
 	Write-Host 'Select Option: ' -NoNewline
 	do {
 		$choice = [Console]::ReadKey($true).KeyChar
-	} until ($choice -in '1', '3', '0')
+	} until ($choice -in '1', '3', '4', '0')
 	Write-Host $choice
 	if ($choice -eq '0') {
 		return
@@ -450,12 +484,12 @@ function Invoke-TweakMenu {
 			Write-Host 'Previous settings restored. Restart Windows for settings that require it.' -ForegroundColor Green
 		}
 		else {
-			$plan = @(Get-TweakPlan)
-			if ($plan.Count -eq 0) {
-				throw 'This script found no supported settings to apply.'
-			}
+			$plan = @(Get-TweakPlan -Manual:($choice -eq '4'))
 			$changes = @(Get-PendingTweaks $plan)
-			if ($changes.Count -eq 0) {
+			if ($plan.Count -eq 0) {
+				Write-Host 'No tweaks selected.' -ForegroundColor Cyan
+			}
+			elseif ($changes.Count -eq 0) {
 				Write-Host 'All supported settings already match.' -ForegroundColor Green
 			}
 			else {
