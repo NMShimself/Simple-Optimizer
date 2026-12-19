@@ -14,7 +14,7 @@ Only the latest release on the `main` branch is actively supported.
 Report critical security issues privately through one of these channels:
 
 1. **GitHub:** Go to the **Security** tab → **Advisories** → **Report a vulnerability**.
-2. **Discord:** Join my [https://discord.gg/927suEaxJH](https://discord.gg/927suEaxJH) and message me privately (`@NMS` / via private ticket. please do not post vulnerabilities in public channels).
+2. **Discord:** Join my [Community Discord "The crew"](https://discord.gg/927suEaxJH) and message me privately (`@NMS` / via private ticket. please do not post vulnerabilities in public channels).
 
 Please include the affected script, steps to reproduce, and your Windows 11 version.
 
