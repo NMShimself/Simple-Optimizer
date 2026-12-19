@@ -52,7 +52,7 @@ if !choiceNum! GTR %count% goto menu
 set "selectedFile=!pow[%choiceNum%]!"
 set "selectedName=!name[%choiceNum%]!"
 call :ImportPowerPlan "!selectedFile!" "!selectedName!"
-exit /b
+exit /b !errorlevel!
 
 :GenerateGUID
 set "HexChars=0123456789abcdef"
@@ -73,23 +73,37 @@ call :GenerateGUID
 
 echo.
 echo Importing "%planName%"...
-powercfg /import "%file%" %guid% >nul 2>&1
-if !errorlevel! neq 0 (
-	echo Import failed. Make sure the .pow file is valid.
+powercfg /import "%file%" %guid%
+set "powerError=!errorlevel!"
+if !powerError! neq 0 (
+	echo Import failed ^(powercfg exit code !powerError!^).
 	echo.
 	pause
-	exit /b
+	exit /b !powerError!
 )
 
-powercfg /setactive %guid% >nul 2>&1
-if !errorlevel! equ 0 (
-	echo Imported and activated: %planName%
-) else (
-	echo Imported, but activation failed.
+powercfg /setactive %guid%
+set "powerError=!errorlevel!"
+if !powerError! neq 0 (
+	echo Imported, but activation failed ^(powercfg exit code !powerError!^).
+	echo.
+	pause
+	exit /b !powerError!
 )
+
+powercfg /getactivescheme | findstr /i /l /c:"%guid%" >nul
+if errorlevel 1 (
+	echo Imported, but Windows did not report this plan as active.
+	powercfg /getactivescheme
+	echo.
+	pause
+	exit /b 1
+)
+
+echo Imported and activated: %planName%
 echo.
 pause
-exit /b
+exit /b 0
 
 :CreateUltimatePerformance
 cls

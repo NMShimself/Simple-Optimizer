@@ -2,24 +2,26 @@
 
 **14/10/2026 V1.6:**
 
-- FIXED  "EdgeWebView.ps1"
+- FIXED  Fixed the "EdgeWebView.ps1".
 
 **18/12/2026 V1.7:**
 
-- ADDED  .gitignore & CODEOWNERS file for better repo management
+- ADDED  .gitignore & CODEOWNERS file for better repo management.
 
-- CHANGED  Got rid of all .ps1 files & converted them to .cmd for more consistency and ease of use
-- CHANGED  Changed the way Backups are created and restored
+- CHANGED  Got rid of all .ps1 files & converted them to .cmd for more consistency and ease of use.
+- CHANGED  Changed the way Backups are created and restored.
 
-- REMOVED  Removed the "allow scripts.cmd" file because it's no longer needed
+- REMOVED  Removed the "allow scripts.cmd" file because it's no longer needed.
 
-- FIXED  Fixed the Backup consistency
+- FIXED  Fixed the Backup consistency.
 
 **19/12/2026 V1.8:**
 
-- ADDED  Added a "Manual" option in the Services scripts, so now you can better decide what to deactivate
-- ADDED  Added a "Manual" option in the Maintenance script, so now you can better decide what to purge
+- ADDED  Added a "Manual" option in the Services scripts, so now you can better decide what to deactivate.
+- ADDED  Added a "Manual" option in the Maintenance script, so now you can better decide what to purge.
 
-- CHANGED  The repo structure got changed a bit, so that it's easier to navigate
+- CHANGED  The repo structure got changed a bit, so that it's easier to navigate.
 
 - REMOVED  Removed the .png files in the "2 Performance Options" folder, because they're no longer needed.
+
+- FIXED  The "Ryzen 9 x3D V2.pow" import problem is now fixed.
