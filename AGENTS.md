@@ -10,7 +10,7 @@
 - **Execute vs. Ask:** If the prompt is clear, implement directly. Stop and ask ONLY when:
   - requirements are genuinely ambiguous,
   - changes outside the requested file(s) or shared patterns are required,
-  - a tweak is destructive, irreversible, or conflicts with another script.
+  - a tweak is destructive, irreversible, or conflicts with another script,
   - execution on the host system is required.
 - **Report, Don't Fix:** If you notice unrelated bugs or issues, list them briefly at the end of your response instead of modifying them.
 - **Git Rules:** NEVER run "git commit", "git push", "git reset", "git checkout", "git restore", or switch branches. Always preserve existing uncommitted user changes.
@@ -43,3 +43,6 @@
 
   Select Option: _
   ```
+- **Instant Input (No Enter):** Menu selections MUST execute immediately on keypress without pressing Enter ("choice" in ".cmd" or "[console]::ReadKey($true)" in PowerShell). Handle invalid input cleanly.
+- **Elevation & Error Handling:** Scripts modifying system settings, services, or "HKLM" registry keys MUST check for Administrator privileges at startup. Validate critical operations ("%ERRORLEVEL%" in ".cmd", "try/catch" in PowerShell) and report real failures instead of printing false success messages.
+- **Reversibility & Safety:** Every system, service, or registry tweak MUST include a working restore/default path back to Windows defaults (or a verified backup). Never disable critical Windows services or break core OS functionality by default.
