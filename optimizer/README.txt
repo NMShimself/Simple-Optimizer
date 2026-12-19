@@ -68,9 +68,8 @@ IMPORTANT:
 - To undo changes, open the same .cmd file and choose the backup option.
 
 7. CTT WINUTIL DEBLOAT
-- Open PowerShell as administrator and run:
-  irm "https://christitus.com/win" | iex
-- Then go to "Tweaks" and enable the options shown in the reference pictures in the "7 CTT Winutil debloat" folder.
+- Open the "7 CTT Winutil debloat" folder and run the .cmd file. 
+- Follow the "READ ME" file in the folder.
 
 8. SERVICES [CAUTION]
 - Open the "8 Services [CAUTION]" folder and apply the service tweaks carefully.

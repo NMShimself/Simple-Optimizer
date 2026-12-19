@@ -15,6 +15,10 @@ cd /d "%~dp0"
 set "__APP=%~f0"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Command -ScriptBlock ([ScriptBlock]::Create([IO.File]::ReadAllText($env:__APP)))"
 exit /b %errorlevel%
+
+.NOTES
+    Author         : NMShimself a.k.a NMS @NMShimself
+    GitHub         : https://github.com/NMShimself
 #>
 
 $ErrorActionPreference = 'Stop'

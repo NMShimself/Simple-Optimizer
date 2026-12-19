@@ -1,3 +1,7 @@
+::.NOTES
+::    Author         : NMShimself a.k.a NMS @NMShimself
+::    GitHub         : https://github.com/NMShimself
+
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 title Clean System

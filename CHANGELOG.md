@@ -9,6 +9,7 @@
 - ADDED  .gitignore & CODEOWNERS file for better repo management.
 - ADDED  Added a "Manual" option in the Services scripts, so now you can better decide what to deactivate.
 - ADDED  Added a "Manual" option in the Maintenance script, so now you can better decide what to purge.
+- ADDED  Added the "winutil.ps1" file from the @ChrisTitusTech winutil repo and converted it to a ".cmd" file so it's easier to run.
 
 - CHANGED  Got rid of all .ps1 files & converted them to .cmd for more consistency and ease of use.
 - CHANGED  Changed the way Backups are created and restored.

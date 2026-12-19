@@ -4,6 +4,10 @@ setlocal DisableDelayedExpansion
 set "SIMPLE_OPTIMIZER_ENTRY=%~f0"
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "$entry = $env:SIMPLE_OPTIMIZER_ENTRY; try { $identity = [Security.Principal.WindowsIdentity]::GetCurrent(); if (([Security.Principal.WindowsPrincipal]$identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { & ([scriptblock]::Create([IO.File]::ReadAllText($entry))) } else { $child = Start-Process -FilePath $entry -Verb RunAs -Wait -PassThru -ErrorAction Stop; exit $child.ExitCode } } catch { Write-Error $_.Exception.Message; exit 1 }"
 exit /b %errorlevel%
+
+.NOTES
+    Author         : NMShimself a.k.a NMS @NMShimself
+    GitHub         : https://github.com/NMShimself
 #>
 
 $Host.UI.RawUI.WindowTitle = "BitLocker Settings (Administrator)"
