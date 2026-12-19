@@ -49,7 +49,6 @@ IMPORTANT:
 2. PERFORMANCE OPTIONS
 - Open the "2 Performance Options" folder and run "Apply Performance Options.cmd".
 - Choose Default, Balanced, or Optimized.
-- The pictures in the folder show what each preset changes.
 
 3. NVIDIA APP
 - Open the "3 Nvidia App" folder and apply the same settings shown in the pictures.

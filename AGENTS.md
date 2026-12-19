@@ -14,7 +14,7 @@
 - **Report, Don't Fix:** If you notice unrelated bugs or issues, list them briefly at the end of your response instead of modifying them.
 - **Git Rules:** NEVER run "git commit", "git push", "git reset", "git checkout", "git restore", or switch branches. Always preserve existing uncommitted user changes.
 
-## 3. Formatting, Encoding & Indentation (STRICT)
+## 3. Formatting, Encoding (STRICT)
 - **Line Endings:** 100% **CRLF** ("\r\n"). NEVER use LF.
 - **Encoding:** **UTF-8 without BOM** for all ".cmd" files (a BOM breaks line 1 in "cmd.exe").
 
