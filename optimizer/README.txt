@@ -28,7 +28,6 @@ Drivers:
 - Install any other peripheral drivers you need.
 
 General:
-- Disable Fast Startup in "Control Panel" > "Hardware and Sound" > "Power Options" > "System Settings".
 - Disable startup apps you do not need.
 
 IMPORTANT:
