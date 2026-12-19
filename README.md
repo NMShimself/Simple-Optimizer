@@ -9,7 +9,7 @@ A very easy to navigate modular Windows 11 optimization toolkit focused on perfo
 ![PowerShell](https://img.shields.io/badge/PowerShell-CMD-5391FE?style=flat-square)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-[Features](#features) · [Getting Started](#getting-started) · [Changelog](Changelogs.md)
+[Features](#features) · [Getting Started](#getting-started) · [Changelog](CHANGELOG.md)
 
 </div>
 
