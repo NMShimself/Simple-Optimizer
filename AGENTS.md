@@ -29,7 +29,7 @@
 
 ## 5. Script & Menu Conventions
 - **Read First:** Before editing, read the full target file and check related apply/restore/status paths or shared registry keys/services.
-- **Menu Layout Referrence:** Match this CLI menu structure:
+- **Menu Layout Reference:** Match this CLI menu structure:
   ```text
   ===========================================
   <Script Title>
