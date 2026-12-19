@@ -14,3 +14,7 @@
 - REMOVED  removed the "allow scripts.cmd" file because it's no longer needed
 
 - FIXED  Fixed the Backup consistency
+
+**19/12/2026 V1.8:**
+
+- ADDED  Added a "Manual" option in the Services scripts, so now you can better decide what to deactivate

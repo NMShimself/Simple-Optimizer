@@ -11,6 +11,7 @@ if %errorlevel% neq 0 (
 cd /d "%~dp0"
 
 :menu
+set "manualSelection="
 cls
 echo =========================
 echo Disable Network Services
@@ -18,6 +19,7 @@ echo =========================
 echo.
 echo 1. Disable Network Services (CAUTION!)
 echo 2. Set Network Services to default
+echo 3. Manual (Choose Services)
 echo 0. Exit
 echo.
 
@@ -26,6 +28,10 @@ set "choiceErr=!errorlevel!"
 
 if !choiceErr! equ 1 goto disable
 if !choiceErr! equ 2 goto default
+if !choiceErr! equ 3 (
+	set "manualSelection=1"
+	goto disable
+)
 if !choiceErr! equ 10 exit /b
 
 goto menu
@@ -71,6 +77,15 @@ if !errorlevel! neq 0 (
 	echo [%svc%] Not found - skipped.
 	echo.
 	exit /b 0
+)
+
+if defined manualSelection (
+	choice /c YN /n /m "Stop %svc% and set startup to %label%? (Y/N): "
+	if !errorlevel! neq 1 (
+		echo [%svc%] Unchanged.
+		echo.
+		exit /b 0
+	)
 )
 
 echo [%svc%]

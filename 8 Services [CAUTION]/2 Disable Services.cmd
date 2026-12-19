@@ -21,6 +21,7 @@ for /d %%D in ("%SystemRoot%\SystemApps\MicrosoftWindows.Client.CBS_*") do (
 )
 
 :menu
+set "manualSelection="
 cls
 echo =====================================
 echo Disable Services and CrossDeviceResume
@@ -29,6 +30,7 @@ echo.
 echo 1. Disable Services (Recommended)
 echo 2. Disable Services and CrossDeviceResume (CAUTION!)
 echo 3. Set Services and CrossDeviceResume to default
+echo 4. Manual (Choose Services)
 echo 0. Exit
 echo.
 
@@ -38,6 +40,10 @@ set "choiceErr=!errorlevel!"
 if !choiceErr! equ 1 goto disable
 if !choiceErr! equ 2 goto disable
 if !choiceErr! equ 3 goto default
+if !choiceErr! equ 4 (
+	set "manualSelection=1"
+	goto disable
+)
 if !choiceErr! equ 10 exit /b
 
 goto menu
@@ -98,6 +104,15 @@ if !errorlevel! neq 0 (
 	echo [%svc%] Not found - skipped.
 	echo.
 	exit /b 0
+)
+
+if defined manualSelection (
+	choice /c YN /n /m "Stop %svc% and set startup to %label%? (Y/N): "
+	if !errorlevel! neq 1 (
+		echo [%svc%] Unchanged.
+		echo.
+		exit /b 0
+	)
 )
 
 echo [%svc%]
