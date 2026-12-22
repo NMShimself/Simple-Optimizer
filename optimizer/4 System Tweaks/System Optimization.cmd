@@ -147,10 +147,6 @@ function Get-TweakPlan {
 	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\PriorityControl' 'Win32PrioritySeparation' DWord 38
 	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize' 'StartupDelayInMSec' DWord 1
 	New-RegistryTweak 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize' 'WaitForIdleState' DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider' 'LocalPriority' DWord 4
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider' 'HostsPriority' DWord 5
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider' 'DnsPriority' DWord 6
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider' 'NetbtPriority' DWord 7
 }
 
 function Test-RegistryState($Actual, $Expected) {

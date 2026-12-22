@@ -422,9 +422,6 @@ function Get-TweakPlan {
 	New-RegistryTweak "$tcpip\Parameters" TcpTimedWaitDelay DWord 30
 	New-RegistryTweak "$tcpip\QoS" 'Do not use NLA' String '1'
 	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched' NonBestEffortLimit DWord 0
-	$systemProfile = 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
-	New-RegistryTweak $systemProfile NetworkThrottlingIndex DWord -1
-	New-RegistryTweak $systemProfile SystemResponsiveness DWord 10
 	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' LargeSystemCache DWord 0
 	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters' Size DWord 1
 	if (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\MSMQ\Parameters') {

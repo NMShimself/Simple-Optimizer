@@ -37,22 +37,42 @@ while ($true) {
 				Clear-Host
 				Write-Host "BitLocker: Off..." -ForegroundColor Cyan
 
-				# Disable bitlocker efficiently without slow pipeline overhead
+				$errorMessages = @()
 				try {
-					$volumes = Get-BitLockerVolume -ErrorAction SilentlyContinue
-					if ($null -ne $volumes) {
-						foreach ($vol in $volumes) {
-							if ($vol.ProtectionStatus -eq "On" -or $vol.VolumeStatus -ne "FullyDecrypted") {
-								Write-Host "Disabling BitLocker on $($vol.MountPoint)..." -ForegroundColor Yellow
-								Disable-BitLocker -MountPoint $vol.MountPoint -ErrorAction SilentlyContinue | Out-Null
+					$volumes = @(Get-BitLockerVolume -ErrorAction SilentlyContinue -ErrorVariable readErrors)
+					foreach ($readError in $readErrors) {
+						$errorMessages += "Could not read a volume: $($readError.Exception.Message)"
+					}
+					foreach ($vol in $volumes) {
+						if ($vol.ProtectionStatus -eq "On" -or $vol.VolumeStatus -ne "FullyDecrypted") {
+							Write-Host "Disabling BitLocker on $($vol.MountPoint)..." -ForegroundColor Yellow
+							try {
+								Disable-BitLocker -MountPoint $vol.MountPoint -ErrorAction Stop | Out-Null
+							}
+							catch {
+								$errorMessages += "$($vol.MountPoint) $($_.Exception.Message)"
 							}
 						}
 					}
 				}
-				catch { }
+				catch {
+					$errorMessages += $_.Exception.Message
+				}
+
+				if ($errorMessages.Count -gt 0) {
+					Write-Host "`nBitLocker reported errors:" -ForegroundColor Red
+					foreach ($message in ($errorMessages | Select-Object -Unique)) {
+						Write-Host "  $message" -ForegroundColor Red
+					}
+					Write-Host "`nPress any key to open the BitLocker settings..." -ForegroundColor Gray
+					$null = [Console]::ReadKey($true)
+				}
 
 				# Open settings
 				Start-Process control.exe -ArgumentList "/name microsoft.bitlockerdriveencryption"
+				if ($errorMessages.Count -gt 0) {
+					exit 1
+				}
 				exit
 			}
 			'2' {

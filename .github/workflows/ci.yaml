@@ -133,27 +133,51 @@ jobs:
           print("All .github YAML files are valid.")
           PY
 
-      - name: Static syntax check for standalone .ps1 files (if any)
-        shell: pwsh
-        run: |
-          $files = Get-ChildItem -Recurse -File -Filter "*.ps1"
-          if (-not $files) {
-            Write-Host "No standalone .ps1 files found — skipping."
-            exit 0
-          }
+  # Windows PowerShell 5.1 is the engine the scripts run on.
+  powershell-syntax:
+    runs-on: windows-latest
+    timeout-minutes: 10
 
-          $hasErrors = $false
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Static syntax check for PowerShell in .cmd and .ps1 files
+        shell: powershell
+        run: |
+          $root = (Get-Location).Path
+          $files = Get-ChildItem -Recurse -File | Where-Object { $_.Extension -in '.cmd', '.bat', '.ps1' }
+          $parsed = 0
+          $errorCount = 0
+
           foreach ($file in $files) {
+            $relative = $file.FullName.Substring($root.Length + 1).Replace('\', '/')
+            $text = [IO.File]::ReadAllText($file.FullName)
+
+            if ($file.Extension -ne '.ps1' -and -not $text.StartsWith('<# :', [StringComparison]::Ordinal)) {
+              Write-Host "[SKIP] $relative (pure batch, no PowerShell payload)"
+              continue
+            }
+
             $tokens = $null
             $parseErrors = $null
-            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$parseErrors)
-            if ($parseErrors.Count -gt 0) {
-              $hasErrors = $true
-              foreach ($err in $parseErrors) {
-                Write-Host "::error file=$($file.FullName),line=$($err.Extent.StartLineNumber)::$($err.Message)"
-              }
+            [void][System.Management.Automation.Language.Parser]::ParseInput($text, [ref]$tokens, [ref]$parseErrors)
+            $parsed++
+            if ($parseErrors.Count -eq 0) {
+              Write-Host "[OK]   $relative"
+              continue
+            }
+            foreach ($err in $parseErrors) {
+              $errorCount++
+              Write-Host "::error file=$relative,line=$($err.Extent.StartLineNumber)::$($err.Message)"
             }
           }
 
-          if ($hasErrors) { exit 1 }
-          Write-Host "All .ps1 files parsed cleanly."
+          if ($parsed -eq 0) {
+            Write-Host "::error::No PowerShell payloads were found, so nothing was checked."
+            exit 1
+          }
+          if ($errorCount -gt 0) { exit 1 }
+          Write-Host "$parsed file(s) parsed cleanly."

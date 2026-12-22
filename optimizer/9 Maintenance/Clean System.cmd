@@ -73,17 +73,22 @@ exit /b
 
 :CleanUserTemp
 echo Cleaning user temporary files...
-del /q /f /s "%TEMP%\*" >nul 2>&1
-rd /s /q "%TEMP%" >nul 2>&1
-mkdir "%TEMP%" >nul 2>&1
+call :EmptyFolder "%TEMP%"
 exit /b
 
 :CleanWindowsTemp
 echo Cleaning Windows temporary files...
-del /q /f /s "C:\Windows\Temp\*" >nul 2>&1
-rd /s /q "C:\Windows\Temp" >nul 2>&1
-mkdir "C:\Windows\Temp" >nul 2>&1
+call :EmptyFolder "C:\Windows\Temp"
 exit /b
+
+:: Delete everything inside a folder, but never the folder itself (keeps its permissions)
+:EmptyFolder
+setlocal DisableDelayedExpansion
+if "%~1"=="" exit /b 1
+if not exist "%~1\" exit /b 1
+del /f /q /a "%~1\*" >nul 2>&1
+for /f "eol=: delims=" %%D in ('dir /b /ad "%~1" 2^>nul') do rd /s /q "%~1\%%D" >nul 2>&1
+exit /b 0
 
 :CleanPrefetch
 echo Cleaning Windows Prefetch...

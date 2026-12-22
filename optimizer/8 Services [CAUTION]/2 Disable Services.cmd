@@ -81,16 +81,16 @@ cls
 echo Resetting services and CrossDeviceResume to default...
 echo.
 
-call :SetServiceAuto "Spooler"
-call :SetServiceAuto "edgeupdate"
-call :SetServiceAuto "edgeupdatem"
-call :SetServiceAuto "Themes"
-call :SetServiceAuto "GameInputSvc"
-call :SetServiceAuto "DPS"
-call :SetServiceAuto "RmSvc"
-call :SetServiceAuto "rdpbus"
-call :SetServiceAuto "SessionEnv"
-call :SetServiceAuto "Netlogon"
+call :RestoreService "Spooler" "auto" "Automatic"
+call :RestoreService "edgeupdate" "delayed-auto" "Automatic Delayed"
+call :RestoreService "edgeupdatem" "demand" "Manual"
+call :RestoreService "Themes" "auto" "Automatic"
+call :RestoreService "GameInputSvc" "demand" "Manual"
+call :RestoreService "DPS" "auto" "Automatic"
+call :RestoreService "RmSvc" "demand" "Manual"
+call :RestoreService "rdpbus" "demand" "Manual"
+call :RestoreService "SessionEnv" "demand" "Manual"
+call :RestoreService "Netlogon" "demand" "Manual"
 call :RestoreCrossDeviceResume
 
 echo ======================
@@ -130,8 +130,10 @@ if !errorlevel! neq 0 (
 echo.
 exit /b 0
 
-:SetServiceAuto
+:RestoreService
 set "svc=%~1"
+set "startup=%~2"
+set "label=%~3"
 sc query "%svc%" >nul 2>&1
 if !errorlevel! neq 0 (
 	echo [%svc%] Not found - skipped.
@@ -140,12 +142,12 @@ if !errorlevel! neq 0 (
 )
 
 echo [%svc%]
-sc config "%svc%" start= auto >nul 2>&1
+sc config "%svc%" start= %startup% >nul 2>&1
 if !errorlevel! neq 0 (
 	echo Failed to change startup type.
 ) else (
-	echo Set to Automatic.
-	sc start "%svc%" >nul 2>&1
+	echo Set to %label%.
+	if not "%startup%"=="demand" sc start "%svc%" >nul 2>&1
 )
 echo.
 exit /b 0
