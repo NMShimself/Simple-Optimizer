@@ -36,6 +36,8 @@
 - Changed the edgeupdate Service to Automatic (Delayed) for the "Default" Options in the "Disable Services.cmd" script, because it was the wrong Windows default setting.
 - Removed all underscores from the "Advanced Tweaks" files to be more in line with the current naming of scripts.
 - Renamed "P0 State.cmd" to "NVIDIA P0 State.cmd" to make more clear that the tweak is for NVIDIA only.
+- Changed the RmSvc (Radio Management Service) in "Disable Services.cmd" to Manual instead of Disabled for the "Disable Services (Reccommended)" option, because this Service is required for Bluetooth, Cellular & Airplane mode.
+- Changed the Key in the "Windows Settings.cmd" from "ControlSet001" to "CurrentControlSet" for better reliability.
 
 ### REMOVED
 
