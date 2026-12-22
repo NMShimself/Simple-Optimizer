@@ -32,9 +32,9 @@
 
 ### CHANGED
 
-- The "Clean System.cmd" script now empties the "C:\Windows\Temp" folder instead of deleting and recreating it, which resulted in Folder permissions not being applied properly (whoops).
+- The "Clean System.cmd" script now empties the "C:\Windows\Temp" folder instead of deleting and recreating it, which resulted in folder permissions not being applied properly (whoops).
 - Changed the following services to manual for the "Default" option in the "Disable Services.cmd" script, because they were wrongly set to automatic instead of the actual Windows defaults: edgeupdatem, RmSvc, Netlogon, SessionEnv, rdpbus & GameInputSvc.
-- Changed the "edgeupdate" service to automatic (Delayed) for the "Default" option in the "Disable Services.cmd" script, because automatic was the wrong Windows default setting.
+- Changed the "edgeupdate" service to automatic (delayed) for the "Default" option in the "Disable Services.cmd" script, because automatic was the wrong Windows default setting.
 - Removed all underscores from the "Advanced Tweaks" files to be more in line with the current naming of scripts.
 - Renamed "P0 State.cmd" to "NVIDIA P0 State.cmd" to make it clearer that the tweak is for NVIDIA only.
 - Changed the RmSvc (Radio Management Service) in "Disable Services.cmd" to manual instead of disabled for the "Disable Services (Recommended)" option, because this service is required for Bluetooth, Cellular & Airplane mode.
