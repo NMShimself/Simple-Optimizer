@@ -15,6 +15,27 @@ $Host.UI.RawUI.BackgroundColor = "Black"
 $Host.PrivateData.ProgressBackgroundColor = "Black"
 $Host.PrivateData.ProgressForegroundColor = "White"
 
+function Set-MemoryCompression([bool]$Enabled) {
+	$state = if ($Enabled) { 'enabled' } else { 'disabled' }
+	try {
+		if ($Enabled) {
+			Enable-MMAgent -MemoryCompression -ErrorAction Stop | Out-Null
+		}
+		else {
+			Disable-MMAgent -MemoryCompression -ErrorAction Stop | Out-Null
+		}
+		if ((Get-MMAgent -ErrorAction Stop).MemoryCompression -ne $Enabled) {
+			throw 'Windows still reports the old setting. Restart your PC and use "Check Status".'
+		}
+		Write-Host "Memory Compression is now $state!" -ForegroundColor Green
+		return 0
+	}
+	catch {
+		Write-Host "Memory Compression could not be $($state): $($_.Exception.Message)" -ForegroundColor Red
+		return 1
+	}
+}
+
 while ($true) {
 	Clear-Host
 	Write-Host "=========================="
@@ -22,7 +43,7 @@ while ($true) {
 	Write-Host "=========================="
 	Write-Host ""
 	Write-Host "1. Memory Compression: Off (Recommended)"
-	Write-Host "2. Memory Compression: Enable"
+	Write-Host "2. Memory Compression: Default (On)"
 	Write-Host "3. Check Status"
 	Write-Host "0. Exit"
 	Write-Host ""
@@ -45,24 +66,16 @@ while ($true) {
 		'1' {
 			Clear-Host
 			Write-Host "Disabling Memory Compression..." -ForegroundColor Cyan
-
-			# disable memory compression
-			Disable-MMAgent -MemoryCompression -ErrorAction SilentlyContinue | Out-Null
-
-			Write-Host "Memory Compression is now disabled!" -ForegroundColor Green
+			$exitCode = Set-MemoryCompression $false
 			Pause
-			exit
+			exit $exitCode
 		}
 		'2' {
 			Clear-Host
 			Write-Host "Enabling Memory Compression..." -ForegroundColor Cyan
-
-			# enable memory compression
-			Enable-MMAgent -MemoryCompression -ErrorAction SilentlyContinue | Out-Null
-
-			Write-Host "Memory Compression is now enabled!" -ForegroundColor Green
+			$exitCode = Set-MemoryCompression $true
 			Pause
-			exit
+			exit $exitCode
 		}
 		'3' {
 			Clear-Host

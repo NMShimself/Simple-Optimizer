@@ -470,7 +470,7 @@ while ($true) {
 	Write-Host '========================================='
 	Write-Host ''
 	Write-Host '1. WebView2 Runtime: Off (CAUTION!! WebView based apps will stop working! (e.g. Whatsapp etc.))'
-	Write-Host '2. WebView2 Runtime: Default'
+	Write-Host '2. WebView2 Runtime: Default (On)'
 	Write-Host '0. Exit'
 	Write-Host ''
 	Write-Host 'Select option: ' -NoNewline

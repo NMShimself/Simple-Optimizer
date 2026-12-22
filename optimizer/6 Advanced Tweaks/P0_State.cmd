@@ -15,6 +15,46 @@ $Host.UI.RawUI.BackgroundColor = "Black"
 $Host.PrivateData.ProgressBackgroundColor = "Black"
 $Host.PrivateData.ProgressForegroundColor = "White"
 
+function Set-P0State([switch]$Default) {
+	$basePath = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}'
+	$adapters = @(Get-ChildItem -LiteralPath $basePath -Force -ErrorAction SilentlyContinue -ErrorVariable readErrors |
+		Where-Object { $_.PSChildName -match '^\d{4}$' })
+
+	$failures = 0
+	# "Properties" keys are always reserved for SYSTEM, so being denied there is normal.
+	foreach ($readError in ($readErrors | Where-Object { "$($_.TargetObject)" -notlike '*\Properties' })) {
+		$failures++
+		Write-Host "[FAILED] $($readError.TargetObject): $($readError.Exception.Message)" -ForegroundColor Red
+	}
+	if ($adapters.Count -eq 0) {
+		Write-Host 'No display adapters were found.' -ForegroundColor Red
+		return 1
+	}
+
+	foreach ($adapter in $adapters) {
+		$label = "$($adapter.GetValue('DriverDesc')) ($($adapter.PSChildName))"
+		try {
+			if ($Default) {
+				if ($adapter.GetValueNames() -contains 'DisableDynamicPstate') {
+					Remove-ItemProperty -LiteralPath $adapter.PSPath -Name 'DisableDynamicPstate' -Force -ErrorAction Stop
+				}
+				Write-Host "[OK] $label - DisableDynamicPstate: not set" -ForegroundColor Green
+				continue
+			}
+			New-ItemProperty -LiteralPath $adapter.PSPath -Name 'DisableDynamicPstate' -PropertyType DWord -Value 1 -Force -ErrorAction Stop | Out-Null
+			if ((Get-ItemProperty -LiteralPath $adapter.PSPath -Name 'DisableDynamicPstate' -ErrorAction Stop).DisableDynamicPstate -ne 1) {
+				throw 'Windows did not report the expected value.'
+			}
+			Write-Host "[OK] $label - DisableDynamicPstate: 1" -ForegroundColor Green
+		}
+		catch {
+			$failures++
+			Write-Host "[FAILED] ${label}: $($_.Exception.Message)" -ForegroundColor Red
+		}
+	}
+	return [int]($failures -gt 0)
+}
+
 while ($true) {
 	Clear-Host
 	Write-Host "=========================="
@@ -22,7 +62,7 @@ while ($true) {
 	Write-Host "=========================="
 	Write-Host "Always Force Max Boost Clock`n"
 	Write-Host "1. On (Recommended)"
-	Write-Host "2. Default"
+	Write-Host "2. Default (Off)"
 	Write-Host "0. Exit"
 	Write-Host ""
 	Write-Host "Select option: " -NoNewline
@@ -43,45 +83,21 @@ while ($true) {
 		}
 		'1' {
 			Clear-Host
-			Write-Host "P0 State: On..." -ForegroundColor Cyan
-
-			$basePath = "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
-			$subkeys = Get-ChildItem -Path $basePath -Force -ErrorAction SilentlyContinue
-
-			foreach ($key in $subkeys) {
-				if ($key.Name -match '\\\d{4}$') {
-					# enable p0 state
-					Set-ItemProperty -Path $key.PSPath -Name "DisableDynamicPstate" -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
-
-					# show regedit value
-					Get-ItemProperty -Path $key.PSPath -Name 'DisableDynamicPstate'
-				}
-			}
+			Write-Host "P0 State: On...`n" -ForegroundColor Cyan
+			$exitCode = Set-P0State
 
 			Write-Host "`nPress any key to exit..." -ForegroundColor Gray
 			$null = [Console]::ReadKey($true)
-			exit
+			exit $exitCode
 		}
 		'2' {
 			Clear-Host
-			Write-Host "P0 State: Default..." -ForegroundColor Cyan
-
-			$basePath = "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
-			$subkeys = Get-ChildItem -Path $basePath -Force -ErrorAction SilentlyContinue
-
-			foreach ($key in $subkeys) {
-				if ($key.Name -match '\\\d{4}$') {
-					# disable p0 state
-					Set-ItemProperty -Path $key.PSPath -Name "DisableDynamicPstate" -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
-
-					# show regedit value
-					Get-ItemProperty -Path $key.PSPath -Name 'DisableDynamicPstate'
-				}
-			}
+			Write-Host "P0 State: Default...`n" -ForegroundColor Cyan
+			$exitCode = Set-P0State -Default
 
 			Write-Host "`nPress any key to exit..." -ForegroundColor Gray
 			$null = [Console]::ReadKey($true)
-			exit
+			exit $exitCode
 		}
 	}
 }

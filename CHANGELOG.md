@@ -32,13 +32,15 @@
 ### CHANGED
 
 - The "Clean System.cmd" script is now emptying the "C:\Windows\Temp" folder instead of deleting and recreating it, which would result in Folder permissions not being applied properly (whoops).
-- Changed the following Services to Manual for the "Default" Option in the "2 Disable Services.cmd" script, because they were wrongly set to Automatic instead of the actual Windows defaults: edgeupdatem, RmSvc, Netlogon, SessionEnv, rdpbus und GameInputSvc
-- Changed the edgeupdate Service to Automatic (Delayed) for the "Default" Options in the "2 Disable Services.cmd" script, because it was the wrong Windows default setting.
+- Changed the following Services to Manual for the "Default" Option in the "Disable Services.cmd" script, because they were wrongly set to Automatic instead of the actual Windows defaults: edgeupdatem, RmSvc, Netlogon, SessionEnv, rdpbus und GameInputSvc
+- Changed the edgeupdate Service to Automatic (Delayed) for the "Default" Options in the "Disable Services.cmd" script, because it was the wrong Windows default setting.
+- Removed all underscores from the "Advanced Tweaks" files to be more in line with the current naming of scripts.
 
 ### REMOVED
 
-- Removed the ServiceProvider values from the System Optimization script & the SystemProfile values from the Networking script, because they were duplicates.
+- Removed the "ServiceProvider" values from the "System Optimization.cmd" script & the "SystemProfile" values from the "Optimize Networking.cmd" script, because they were duplicates.
 
 ### FIXED
 
-- Fixed the "Disable Bitlocker.cmd" script not giving any errors when it should have.
+- Fixed the "Disable Bitlocker.cmd", "Memory Compression.cmd", "MSI Mode.cmd", "P0 State.cmd" & "Device Manager Settings.cmd" scripts not giving any errors when they should have.
+- Fixed "MSI Mode.cmd" , "P0 State.cmd" & "Device Manager Settings.cmd" not reverting to correct values when set to Default.
