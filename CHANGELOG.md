@@ -35,6 +35,7 @@
 - Changed the following Services to Manual for the "Default" Option in the "Disable Services.cmd" script, because they were wrongly set to Automatic instead of the actual Windows defaults: edgeupdatem, RmSvc, Netlogon, SessionEnv, rdpbus und GameInputSvc
 - Changed the edgeupdate Service to Automatic (Delayed) for the "Default" Options in the "Disable Services.cmd" script, because it was the wrong Windows default setting.
 - Removed all underscores from the "Advanced Tweaks" files to be more in line with the current naming of scripts.
+- Renamed "P0 State.cmd" to "NVIDIA P0 State.cmd" to make more clear that the tweak is for NVIDIA only.
 
 ### REMOVED
 
