@@ -55,19 +55,21 @@ goto menu
 :: Disable services (option 2 additionally disables CrossDeviceResume; RMSVC=Radio management & flight mode; rdpbus=Remote desktop service; SessionEnv=Session Environment; Netlogon=Domain log on; DPS=Diagnostic Policy Service; Spooler=Print spooler; GameInputSvc=Game input service; Themes=Desktop themes;)
 :disable
 cls
-echo Applying service tweaks...
+if defined manualSelection echo Manual and Disabled also stop the service, Automatic also starts it.
+if not defined manualSelection echo Applying service tweaks...
 echo.
-call :SetService "Themes" "disabled" "Disabled"
-call :SetService "GameInputSvc" "disabled" "Disabled"
-call :SetService "DPS" "disabled" "Disabled"
-call :SetService "RmSvc" "demand" "Manual"
-call :SetService "rdpbus" "disabled" "Disabled"
-call :SetService "SessionEnv" "disabled" "Disabled"
-call :SetService "Netlogon" "disabled" "Disabled"
-call :SetService "Spooler" "demand" "Manual"
-call :SetService "edgeupdate" "demand" "Manual"
-call :SetService "edgeupdatem" "demand" "Manual"
+call :SetService "Themes" "disabled" "Disabled" "Automatic"
+call :SetService "GameInputSvc" "disabled" "Disabled" "Manual"
+call :SetService "DPS" "disabled" "Disabled" "Automatic"
+call :SetService "RmSvc" "demand" "Manual" "Manual"
+call :SetService "rdpbus" "disabled" "Disabled" "Manual"
+call :SetService "SessionEnv" "disabled" "Disabled" "Manual"
+call :SetService "Netlogon" "disabled" "Disabled" "Manual"
+call :SetService "Spooler" "demand" "Manual" "Automatic"
+call :SetService "edgeupdate" "demand" "Manual" "Automatic (Delayed)"
+call :SetService "edgeupdatem" "demand" "Manual" "Manual"
 if !choiceErr! equ 2 call :DisableCrossDeviceResume
+if defined manualSelection call :ChooseCrossDeviceResume
 
 echo ======================
 echo Done.
@@ -111,23 +113,56 @@ if !errorlevel! neq 0 (
 )
 
 if defined manualSelection (
-	choice /c YN /n /m "Stop %svc% and set startup to %label%? (Y/N): "
-	if !errorlevel! neq 1 (
-		echo [%svc%] Unchanged.
+	call :ChooseStartup "%~3" "%~4"
+	if not defined startup (
+		echo Unchanged.
 		echo.
 		exit /b 0
 	)
+) else (
+	echo [%svc%]
 )
 
-echo [%svc%]
-sc stop "%svc%" >nul 2>&1
-sc config "%svc%" start= %startup% >nul 2>&1
+if not "!startup:~-4!"=="auto" sc stop "%svc%" >nul 2>&1
+sc config "%svc%" start= !startup! >nul 2>&1
 if !errorlevel! neq 0 (
 	echo Failed to change startup type.
 ) else (
-	echo Set to %label%.
+	echo Set to !label!.
+	if "!startup:~-4!"=="auto" sc start "%svc%" >nul 2>&1
 )
 echo.
+exit /b 0
+
+:ChooseStartup
+set "key=HKLM\SYSTEM\CurrentControlSet\Services\%svc%"
+set "startValue="
+set "delayed="
+set "isDriver="
+for /f "tokens=3" %%A in ('reg query "%key%" /v Start 2^>nul ^| find "REG_DWORD"') do set "startValue=%%A"
+for /f "tokens=3" %%A in ('reg query "%key%" /v DelayedAutostart 2^>nul ^| find "REG_DWORD"') do set "delayed=%%A"
+for /f "tokens=3" %%A in ('reg query "%key%" /v Type 2^>nul ^| find "REG_DWORD"') do if "%%A"=="0x1" set "isDriver=1"
+
+set "current=Unknown"
+if "!startValue!"=="0x2" set "current=Automatic"
+if "!startValue!"=="0x2" if "!delayed!"=="0x1" set "current=Automatic (Delayed)"
+if "!startValue!"=="0x3" set "current=Manual"
+if "!startValue!"=="0x4" set "current=Disabled"
+
+echo [%svc%]  Current: !current! ^| Recommended: %~1 ^| Default: %~2
+if defined isDriver echo 1. Automatic  3. Manual  4. Disabled  S. Skip
+if not defined isDriver echo 1. Automatic  2. Automatic (Delayed)  3. Manual  4. Disabled  S. Skip
+:: Drivers do not support a delayed start
+:AskStartup
+choice /c 1234S /n /m "Select Option: "
+set "pick=!errorlevel!"
+if defined isDriver if !pick! equ 2 goto AskStartup
+
+set "startup="
+if !pick! equ 1 set "startup=auto" & set "label=Automatic"
+if !pick! equ 2 set "startup=delayed-auto" & set "label=Automatic (Delayed)"
+if !pick! equ 3 set "startup=demand" & set "label=Manual"
+if !pick! equ 4 set "startup=disabled" & set "label=Disabled"
 exit /b 0
 
 :RestoreService
@@ -150,6 +185,13 @@ if !errorlevel! neq 0 (
 	if not "%startup%"=="demand" sc start "%svc%" >nul 2>&1
 )
 echo.
+exit /b 0
+
+:ChooseCrossDeviceResume
+choice /c 12S /n /m "[CrossDeviceResume]  1. Disable (CAUTION)  2. Default  S. Skip: "
+set "pick=!errorlevel!"
+if !pick! equ 1 call :DisableCrossDeviceResume
+if !pick! equ 2 call :RestoreCrossDeviceResume
 exit /b 0
 
 :: Disable CrossDeviceResume

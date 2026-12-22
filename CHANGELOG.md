@@ -28,6 +28,7 @@
 
 - Added the Backup folders to .gitignore so no one can accidentally upload a backup folder.
 - Added .cmd files to the CI workflow.
+- Added a new "Manual" option in the "Optimize Networking.cmd" script.
 
 ### CHANGED
 
@@ -38,6 +39,7 @@
 - Renamed "P0 State.cmd" to "NVIDIA P0 State.cmd" to make more clear that the tweak is for NVIDIA only.
 - Changed the RmSvc (Radio Management Service) in "Disable Services.cmd" to Manual instead of Disabled for the "Disable Services (Reccommended)" option, because this Service is required for Bluetooth, Cellular & Airplane mode.
 - Changed the Key in the "Windows Settings.cmd" from "ControlSet001" to "CurrentControlSet" for better reliability.
+- Changed the way you can manually set the services in the scripts of the "Services" folder, so that you have more control over each service.
 
 ### REMOVED
 

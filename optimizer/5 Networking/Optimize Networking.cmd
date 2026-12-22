@@ -388,43 +388,69 @@ function Get-AdapterPropertyTweaks($Adapter, $Values) {
 	}
 }
 
-function Get-TweakPlan {
+function Confirm-TweakGroup([string]$Label) {
+	Write-Host "${Label}? (Y/N): " -NoNewline
+	do {
+		$answer = [Console]::ReadKey($true).KeyChar
+	} until ($answer -in 'Y', 'N')
+	Write-Host $answer
+	return $answer -eq 'Y'
+}
+
+function Get-TweakPlan([switch]$Manual) {
 	$adapters = @(Get-NetAdapter -Physical | Where-Object { $_.ifIndex -gt 0 -and $_.InterfaceGuid })
 	if ($adapters.Count -eq 0) {
 		Write-Warning 'No physical network adapters were found.'
 	}
 	Write-Host 'The 100 Mbps slider is an SG TCP Optimizer input. The adapter link speed is unchanged.'
 	Write-Host 'Legacy Windows Scaling Heuristics and TCP Chimney have no effective setting on current Windows 11.'
-	$values = @($tcpGlobalTarget.Values)
-	[pscustomobject]@{
-		Kind = 'TcpGlobal'
-		Label = 'TCP global (auto-tuning, RSS, ECN, timestamps, initial RTO, RSC, Non-SACK, SYN retries)'
-		Names = @($tcpGlobalTarget.Keys)
-		Target = [pscustomobject]@{ Active = $values; Persistent = $values }
+	if (-not $Manual -or (Confirm-TweakGroup 'Optimize global TCP settings (RSS, auto-tuning, ECN, timestamps, RSC, retries)')) {
+		$values = @($tcpGlobalTarget.Values)
+		[pscustomobject]@{
+			Kind = 'TcpGlobal'
+			Label = 'TCP global (auto-tuning, RSS, ECN, timestamps, initial RTO, RSC, Non-SACK, SYN retries)'
+			Names = @($tcpGlobalTarget.Keys)
+			Target = [pscustomobject]@{ Active = $values; Persistent = $values }
+		}
 	}
-	[pscustomobject]@{ Kind = 'TcpInternet'; Label = 'Internet TCP template (CTCP, minimum RTO)'; Target = @('ctcp', '300') }
-	foreach ($family in 'IPv4', 'IPv6') {
-		[pscustomobject]@{ Kind = 'HopLimit'; Label = "$family default TTL / hop limit"; Family = $family; Target = 64 }
+	if (-not $Manual -or (Confirm-TweakGroup 'Use CTCP congestion control and a 300 ms minimum retransmission timeout')) {
+		[pscustomobject]@{ Kind = 'TcpInternet'; Label = 'Internet TCP template (CTCP, minimum RTO)'; Target = @('ctcp', '300') }
+	}
+	if (-not $Manual -or (Confirm-TweakGroup 'Set the default TTL / hop limit to 64')) {
+		foreach ($family in 'IPv4', 'IPv6') {
+			[pscustomobject]@{ Kind = 'HopLimit'; Label = "$family default TTL / hop limit"; Family = $family; Target = 64 }
+		}
 	}
 
-	$featureControl = 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Internet Explorer\MAIN\FeatureControl'
-	foreach ($feature in 'FEATURE_MAXCONNECTIONSPER1_0SERVER', 'FEATURE_MAXCONNECTIONSPERSERVER') {
-		foreach ($program in 'explorer.exe', 'iexplore.exe') {
-			New-RegistryTweak "$featureControl\$feature" $program DWord 10
+	if (-not $Manual -or (Confirm-TweakGroup 'Allow 10 connections per server in Explorer and Internet Explorer')) {
+		$featureControl = 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Internet Explorer\MAIN\FeatureControl'
+		foreach ($feature in 'FEATURE_MAXCONNECTIONSPER1_0SERVER', 'FEATURE_MAXCONNECTIONSPERSERVER') {
+			foreach ($program in 'explorer.exe', 'iexplore.exe') {
+				New-RegistryTweak "$featureControl\$feature" $program DWord 10
+			}
 		}
 	}
 	$tcpip = 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip'
-	New-RegistryTweak "$tcpip\ServiceProvider" LocalPriority DWord 4
-	New-RegistryTweak "$tcpip\ServiceProvider" HostsPriority DWord 5
-	New-RegistryTweak "$tcpip\ServiceProvider" DnsPriority DWord 6
-	New-RegistryTweak "$tcpip\ServiceProvider" NetbtPriority DWord 7
-	New-RegistryTweak "$tcpip\Parameters" MaxUserPort DWord 65534
-	New-RegistryTweak "$tcpip\Parameters" TcpTimedWaitDelay DWord 30
-	New-RegistryTweak "$tcpip\QoS" 'Do not use NLA' String '1'
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched' NonBestEffortLimit DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' LargeSystemCache DWord 0
-	New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters' Size DWord 1
-	if (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\MSMQ\Parameters') {
+	if (-not $Manual -or (Confirm-TweakGroup 'Prioritize local, hosts file and DNS name resolution')) {
+		New-RegistryTweak "$tcpip\ServiceProvider" LocalPriority DWord 4
+		New-RegistryTweak "$tcpip\ServiceProvider" HostsPriority DWord 5
+		New-RegistryTweak "$tcpip\ServiceProvider" DnsPriority DWord 6
+		New-RegistryTweak "$tcpip\ServiceProvider" NetbtPriority DWord 7
+	}
+	if (-not $Manual -or (Confirm-TweakGroup 'Allow more ports and release closed connections faster')) {
+		New-RegistryTweak "$tcpip\Parameters" MaxUserPort DWord 65534
+		New-RegistryTweak "$tcpip\Parameters" TcpTimedWaitDelay DWord 30
+	}
+	if (-not $Manual -or (Confirm-TweakGroup 'Remove the QoS bandwidth reservation')) {
+		New-RegistryTweak "$tcpip\QoS" 'Do not use NLA' String '1'
+		New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched' NonBestEffortLimit DWord 0
+	}
+	if (-not $Manual -or (Confirm-TweakGroup 'Minimize memory used for file sharing')) {
+		New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' LargeSystemCache DWord 0
+		New-RegistryTweak 'HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters' Size DWord 1
+	}
+	$disableNagle = -not $Manual -or (Confirm-TweakGroup "Turn off Nagle's algorithm and delayed ACKs")
+	if ($disableNagle -and (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\MSMQ\Parameters')) {
 		New-RegistryTweak 'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\MSMQ\Parameters' TCPNoDelay DWord 1
 	}
 
@@ -443,11 +469,19 @@ function Get-TweakPlan {
 		'*LsoV2IPv4' = '1'
 		'*LsoV2IPv6' = '1'
 	}
+	if ($adapters.Count -eq 0) {
+		return
+	}
+	$setOffloads = -not $Manual -or (Confirm-TweakGroup 'Optimize adapter offloads (RSS, checksum and LSO on, RSC off)')
+	$setMtu = -not $Manual -or (Confirm-TweakGroup 'Set the MTU to 1500')
+	$setPower = -not $Manual -or (Confirm-TweakGroup 'Stop Windows from turning off the network adapter')
 	foreach ($adapter in $adapters) {
 		$guid = ([guid]$adapter.InterfaceGuid).ToString('B')
 		$adapterName = [WildcardPattern]::Escape($adapter.Name)
-		Get-AdapterPropertyTweaks $adapter $offloadValues
-		foreach ($family in 'IPv4', 'IPv6') {
+		if ($setOffloads) {
+			Get-AdapterPropertyTweaks $adapter $offloadValues
+		}
+		foreach ($family in $(if ($setMtu) { 'IPv4', 'IPv6' })) {
 			$binding = if ($family -eq 'IPv4') { 'ms_tcpip' } else { 'ms_tcpip6' }
 			if (-not (Get-NetAdapterBinding -Name $adapterName -ComponentID $binding -IncludeHidden).Enabled) {
 				continue
@@ -461,13 +495,15 @@ function Get-TweakPlan {
 			}
 		}
 		$interfaceKey = "$tcpip\Parameters\Interfaces\$guid"
-		if (Test-Path -LiteralPath ('Registry::' + $interfaceKey)) {
+		if ($disableNagle -and (Test-Path -LiteralPath ('Registry::' + $interfaceKey))) {
 			New-RegistryTweak $interfaceKey TcpAckFrequency DWord 1
 			New-RegistryTweak $interfaceKey TCPNoDelay DWord 1
 			New-RegistryTweak $interfaceKey TcpDelAckTicks DWord 0
 		}
 	}
-	Get-AdapterPowerTweaks $adapters
+	if ($setPower) {
+		Get-AdapterPowerTweaks $adapters
+	}
 }
 
 function Read-Tweak($Tweak) {
@@ -660,12 +696,13 @@ function Invoke-TweakMenu {
 	Write-Host ''
 	Write-Host '1. Apply Tweaks'
 	Write-Host '3. Backup (Restore Previous Settings)'
+	Write-Host '4. Manual (CAUTION!)'
 	Write-Host '0. Exit'
 	Write-Host ''
 	Write-Host 'Select Option: ' -NoNewline
 	do {
 		$choice = [Console]::ReadKey($true).KeyChar
-	} until ($choice -in '1', '3', '0')
+	} until ($choice -in '1', '3', '4', '0')
 	Write-Host $choice
 	if ($choice -eq '0') {
 		return
@@ -689,12 +726,12 @@ function Invoke-TweakMenu {
 			Write-Host 'Previous settings restored. Restart Windows for settings that require it.' -ForegroundColor Green
 		}
 		else {
-			$plan = @(Get-TweakPlan)
-			if ($plan.Count -eq 0) {
-				throw 'This script found no supported settings to apply.'
-			}
+			$plan = @(Get-TweakPlan -Manual:($choice -eq '4'))
 			$changes = @(Get-PendingTweaks $plan)
-			if ($changes.Count -eq 0) {
+			if ($plan.Count -eq 0) {
+				Write-Host 'No supported tweaks selected.' -ForegroundColor Cyan
+			}
+			elseif ($changes.Count -eq 0) {
 				Write-Host 'All supported settings already match.' -ForegroundColor Green
 			}
 			else {

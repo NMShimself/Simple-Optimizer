@@ -43,12 +43,13 @@ goto menu
 :: Disable Network Services
 :disable
 cls
-echo Setting selected network services to Manual...
+if defined manualSelection echo Manual and Disabled also stop the service, Automatic also starts it.
+if not defined manualSelection echo Setting selected network services to Manual...
 echo.
-call :SetService "LanmanWorkstation" "demand" "Manual"
-call :SetService "LanmanServer" "demand" "Manual"
-call :SetService "DusmSvc" "demand" "Manual"
-call :SetService "TrkWks" "demand" "Manual"
+call :SetService "LanmanWorkstation" "demand" "Manual" "Automatic"
+call :SetService "LanmanServer" "demand" "Manual" "Automatic"
+call :SetService "DusmSvc" "demand" "Manual" "Automatic"
+call :SetService "TrkWks" "demand" "Manual" "Automatic"
 
 echo ======================
 echo Done.
@@ -84,23 +85,50 @@ if !errorlevel! neq 0 (
 )
 
 if defined manualSelection (
-	choice /c YN /n /m "Stop %svc% and set startup to %label%? (Y/N): "
-	if !errorlevel! neq 1 (
-		echo [%svc%] Unchanged.
+	call :ChooseStartup "%~3" "%~4"
+	if not defined startup (
+		echo Unchanged.
 		echo.
 		exit /b 0
 	)
+) else (
+	echo [%svc%]
 )
 
-echo [%svc%]
-sc stop "%svc%" >nul 2>&1
-sc config "%svc%" start= %startup% >nul 2>&1
+if not "!startup:~-4!"=="auto" sc stop "%svc%" >nul 2>&1
+sc config "%svc%" start= !startup! >nul 2>&1
 if !errorlevel! neq 0 (
 	echo Failed to change startup type.
 ) else (
-	echo Set to %label%.
+	echo Set to !label!.
+	if "!startup:~-4!"=="auto" sc start "%svc%" >nul 2>&1
 )
 echo.
+exit /b 0
+
+:ChooseStartup
+set "key=HKLM\SYSTEM\CurrentControlSet\Services\%svc%"
+set "startValue="
+set "delayed="
+for /f "tokens=3" %%A in ('reg query "%key%" /v Start 2^>nul ^| find "REG_DWORD"') do set "startValue=%%A"
+for /f "tokens=3" %%A in ('reg query "%key%" /v DelayedAutostart 2^>nul ^| find "REG_DWORD"') do set "delayed=%%A"
+
+set "current=Unknown"
+if "!startValue!"=="0x2" set "current=Automatic"
+if "!startValue!"=="0x2" if "!delayed!"=="0x1" set "current=Automatic (Delayed)"
+if "!startValue!"=="0x3" set "current=Manual"
+if "!startValue!"=="0x4" set "current=Disabled"
+
+echo [%svc%]  Current: !current! ^| Recommended: %~1 ^| Default: %~2
+echo 1. Automatic  2. Automatic (Delayed)  3. Manual  4. Disabled  S. Skip
+choice /c 1234S /n /m "Select Option: "
+set "pick=!errorlevel!"
+
+set "startup="
+if !pick! equ 1 set "startup=auto" & set "label=Automatic"
+if !pick! equ 2 set "startup=delayed-auto" & set "label=Automatic (Delayed)"
+if !pick! equ 3 set "startup=demand" & set "label=Manual"
+if !pick! equ 4 set "startup=disabled" & set "label=Disabled"
 exit /b 0
 
 :SetServiceAuto
