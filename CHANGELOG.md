@@ -43,6 +43,7 @@
 - Changed the RmSvc (Radio Management Service) in "Disable Services.cmd" to manual instead of disabled for the "Disable Services (Recommended)" option, because this service is required for Bluetooth, Cellular & Airplane mode.
 - Changed the registry key in the "Windows Settings.cmd" script from "ControlSet001" to "CurrentControlSet" for better reliability.
 - Changed the way you can manually set the services in the scripts of the "Services" folder, so that you have more control over each service.
+- Renamed the "optimizer" folder in the repo to "simple optimizer" to make it more clear which optimizer is meant.
 
 ### REMOVED
 

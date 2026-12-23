@@ -37,7 +37,7 @@ Instead of applying a single optimization preset to every system, Simple Optimiz
 
 1. Download the latest `Simple-Optimizer-*.zip` archive from the [Releases](https://github.com/NMShimself/Simple-Optimizer/releases/latest) page.
 2. Extract the archive to a location of your choice and open the extracted folder.
-3. Read the included [README.txt](optimizer/README.txt) user guide.
+3. Read the included [README.txt](simple-optimizer/README.txt) user guide.
 4. Run the scripts for the tweaks you want to apply.
 
 ### Requirements

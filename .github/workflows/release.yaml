@@ -118,16 +118,16 @@ jobs:
           set -euo pipefail
 
           # Copy files only. Never run optimizer scripts or payloads.
-          test -d optimizer
-          test ! -L optimizer
-          test -f optimizer/README.txt
+          test -d simple-optimizer
+          test ! -L simple-optimizer
+          test -f simple-optimizer/README.txt
           test -f LICENSE
           test ! -L LICENSE
           test -f CHANGELOG.md
           test ! -L CHANGELOG.md
 
-          if [[ -n "$(find optimizer -type l -print -quit)" ]]; then
-            echo "Unexpected symbolic link in optimizer directory."
+          if [[ -n "$(find simple-optimizer -type l -print -quit)" ]]; then
+            echo "Unexpected symbolic link in simple-optimizer directory."
             exit 1
           fi
 
@@ -136,7 +136,7 @@ jobs:
           trap 'rm -rf -- "$staging"' EXIT
 
           mkdir "$staging/$name"
-          cp -R -- optimizer/. "$staging/$name/"
+          cp -R -- simple-optimizer/. "$staging/$name/"
           cp -- LICENSE CHANGELOG.md "$staging/$name/"
 
           (

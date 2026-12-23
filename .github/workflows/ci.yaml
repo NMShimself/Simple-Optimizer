@@ -35,7 +35,7 @@ jobs:
 
           errors = []
           root = pathlib.Path(".")
-          folders = [root / "optimizer", root / "instant-optimizer"]
+          folders = [root / "simple-optimizer", root / "instant-optimizer"]
 
           # 1. Release-Pflichtdateien & Symlink-Check (spiegelt release.yml)
           for folder in folders:
@@ -43,7 +43,7 @@ jobs:
                   errors.append(f"Missing directory (or unexpected symlink): {folder}/")
 
           for req in [
-              "optimizer/README.txt",
+              "simple-optimizer/README.txt",
               "instant-optimizer/Instant Optimizer.cmd",
               "instant-optimizer/AMD Ryzen.pow",
               "instant-optimizer/AMD Ryzen 9 x3D V2.pow",
@@ -59,7 +59,7 @@ jobs:
                   if p.is_symlink():
                       errors.append(f"Unexpected symlink in {folder}/: {p}")
 
-          # 2. Keine Binärdateien oder Archive in optimizer/ und instant-optimizer/
+          # 2. Keine Binärdateien oder Archive in simple-optimizer/ und instant-optimizer/
           blocked_ext = {
               ".exe", ".dll", ".msi", ".msix", ".com", ".scr",
               ".vbs", ".lnk", ".zip", ".7z", ".rar", ".tar", ".gz",
