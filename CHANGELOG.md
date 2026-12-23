@@ -60,4 +60,4 @@
 
 ### ADDED
 
-- Added the Instant Optimizer! It's an automatic script that's applying the same changes as the Simple Optimizer, but without the hassle of opening each script manually. There is also a Manual option!
+- Added the Instant Optimizer! It's an automatic script that applies the same changes as the Simple Optimizer, but without the hassle of opening each script manually. There is also a Manual option!
