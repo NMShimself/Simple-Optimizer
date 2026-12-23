@@ -20,6 +20,10 @@ function Set-P0State([switch]$Default) {
 	$adapters = @(Get-ChildItem -LiteralPath $basePath -Force -ErrorAction SilentlyContinue -ErrorVariable readErrors |
 		Where-Object { $_.PSChildName -match '^\d{4}$' })
 
+	if (-not $Default) {
+		$adapters = @($adapters | Where-Object { $_.GetValue('MatchingDeviceId') -match 'VEN_10DE' })
+	}
+
 	$failures = 0
 	# "Properties" keys are always reserved for SYSTEM, so being denied there is normal.
 	foreach ($readError in ($readErrors | Where-Object { "$($_.TargetObject)" -notlike '*\Properties' })) {
@@ -27,7 +31,7 @@ function Set-P0State([switch]$Default) {
 		Write-Host "[FAILED] $($readError.TargetObject): $($readError.Exception.Message)" -ForegroundColor Red
 	}
 	if ($adapters.Count -eq 0) {
-		Write-Host 'No display adapters were found.' -ForegroundColor Red
+		Write-Host 'No NVIDIA graphics card was found.' -ForegroundColor Red
 		return 1
 	}
 

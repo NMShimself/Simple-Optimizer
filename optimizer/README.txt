@@ -67,8 +67,7 @@ IMPORTANT:
 - To undo changes, open the same .cmd file and choose the backup option.
 
 7. CTT WINUTIL DEBLOAT
-- Open the "7 CTT Winutil debloat" folder and run the .cmd file. 
-- Follow the "READ ME" file in the folder.
+- Open the "7 CTT Winutil debloat" folder and run "CTT Tweaks.cmd" to apply the recommended tweaks directly.
 
 8. SERVICES [CAUTION]
 - Open the "8 Services [CAUTION]" folder and apply the service tweaks carefully.
