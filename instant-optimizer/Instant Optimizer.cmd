@@ -2220,6 +2220,7 @@ $systemRoot = Join-Path -Path $env:SystemRoot -ChildPath 'System32'
 $takeOwnTool = Join-Path -Path $systemRoot -ChildPath 'takeown.exe'
 $icaclsTool = Join-Path -Path $systemRoot -ChildPath 'icacls.exe'
 $attribTool = Join-Path -Path $systemRoot -ChildPath 'attrib.exe'
+$choiceTool = Join-Path -Path $systemRoot -ChildPath 'choice.exe'
 
 function Invoke-NativeTool {
 	param(
@@ -2269,6 +2270,14 @@ function Set-FolderReadOnly {
 	Invoke-NativeTool -FilePath $attribTool -Arguments @('+R', $Path, '/S', '/D') -ErrorMessage "Could not set read-only protection on '$Path'."
 }
 
+# takeown expects the "yes" letter of the Windows language (J in German), choice prints it as [J,N]?
+function Get-YesLetter {
+	if ("$(cmd.exe /d /c "$choiceTool <nul 2>nul")" -match '^\[(\w)') {
+		return $Matches[1]
+	}
+	return 'Y'
+}
+
 function Set-WebViewFolderPermissions {
 	param(
 		[Parameter(Mandatory = $true)]
@@ -2281,7 +2290,7 @@ function Set-WebViewFolderPermissions {
 
 	$takeOwnOk = Invoke-NativeTool `
 		-FilePath $takeOwnTool `
-		-Arguments @('/F', $Path, '/R', '/D', 'Y') `
+		-Arguments @('/F', $Path, '/R', '/D', (Get-YesLetter)) `
 		-ErrorMessage "Could not take ownership of '$Path'."
 
 	$inheritanceOk = Invoke-NativeTool `
@@ -2624,7 +2633,6 @@ function Restore-WebView2 {
 
 	Write-Host 'Microsoft Edge WebView2 Runtime: Default...' -ForegroundColor Cyan
 	Write-Host ''
-	Write-Host 'Stopping WebView2 processes...' -ForegroundColor Cyan
 	Stop-WebViewProcesses | Out-Null
 
 	foreach ($installation in (Get-WebViewInstallations)) {
