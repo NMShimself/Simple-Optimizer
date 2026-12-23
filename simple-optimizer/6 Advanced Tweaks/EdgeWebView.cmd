@@ -441,7 +441,7 @@ function Restore-WebView2 {
 			continue
 		}
 
-		Write-Host "Removing ownership and read-only protection from '$($installation.WebViewPath)'..." -ForegroundColor Cyan
+		Write-Host "Restoring ownership and read-only protection from '$($installation.WebViewPath)'..." -ForegroundColor Cyan
 		Set-FolderWritable -Path $installation.WebViewPath | Out-Null
 		Restore-WebViewApplication `
 			-WebViewPath $installation.WebViewPath `
