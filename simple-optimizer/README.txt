@@ -64,7 +64,7 @@ IMPORTANT:
 
 6. ADVANCED TWEAKS
 - Open the "6 Advanced Tweaks" folder and run the .cmd files for the tweaks you want.
-- To undo changes, open the same .cmd file and choose the backup option.
+- To undo changes, open the same .cmd file and choose the Default option.
 
 7. CTT WINUTIL DEBLOAT
 - Open the "7 CTT Winutil debloat" folder and run "CTT Tweaks.cmd" to apply the recommended tweaks directly.
