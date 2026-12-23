@@ -17,7 +17,7 @@
 
 ## 3. Execution & Testing Safety (STRICT)
 - **No Host Execution:** NEVER execute optimizer scripts, embedded PowerShell payloads, individual tweak commands, or tests that invoke them on the host system. This includes launching scripts merely to inspect their menus.
-- **Isolated Testing:** All runtime and functional testing MUST take place in a verified, isolated Windows VM or sandbox. Use clean snapshots or disposable environments, prevent writable access to host files and physical devices, and disable network access unless required for the test.
+- **Isolated Testing:** All runtime and functional testing MUST take place in a verified, isolated Windows VM, Docker Container or sandbox. Use clean snapshots or disposable environments, prevent writable access to host files and physical devices, and disable network access unless required for the test.
 - **Host Execution Exception:** Execution on the host system requires explicit, operation-specific user approval BEFORE execution. General requests to implement, fix, or test something do NOT constitute such approval.
 - **Safety Requirements:** Before any approved host execution, explain the exact commands, affected system components, potential risks, backup requirements, and rollback procedure. Verify that all necessary safeguards are in place. If safe execution cannot be ensured, do NOT proceed.
 - **Static Analysis:** Read-only source inspection, syntax parsing, and static analysis are permitted on the host, provided they do not execute optimizer code or modify system settings.
