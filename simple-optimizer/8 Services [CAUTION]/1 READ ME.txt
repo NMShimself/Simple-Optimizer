@@ -9,7 +9,6 @@ Only use them if you know you do not need the affected Windows features.
   Themes = Windows themes
   GameInputSvc = Game input service
   DPS = Diagnostic Policy Service
-  RmSvc = Radio management & Flight mode
   rdpbus = Remote Desktop Protocol Bus Enumerator
   SessionEnv = Session Environment
   Netlogon = Domain log on
@@ -17,7 +16,7 @@ Only use them if you know you do not need the affected Windows features.
   OPTIONAL:
   Disables CrossDeviceResume by renaming its system DLL.
 
-- Sets edgeupdate & Spooler to Manual.
+- Sets edgeupdate, Spooler & RmSvc to Manual.
 
 Be careful with this file if you use Remote Desktop, domain/network login features, Windows diagnostics, Phone Link, or cross-device resume features.
 
@@ -35,4 +34,4 @@ Be careful with this file if you use network shares, NAS access, file/printer sh
 Disable Common Manufacturer Services:
 - Logitech G HUB Services
 - Razer Synapse Services
-- AMD Services
+- AMD Services (Not important ones)
