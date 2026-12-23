@@ -151,7 +151,7 @@ jobs:
           # The Instant Optimizer is a separate download.
           instant="Instant-Optimizer-$TAG"
           mkdir "$staging/$instant"
-          for file in "Instant Optimizer.cmd" "AMD Ryzen.pow" "AMD Ryzen 9 x3D V2.pow"; do
+          for file in "Instant Optimizer.cmd" "README.txt" "AMD Ryzen.pow" "AMD Ryzen 9 x3D V2.pow"; do
             test -f "instant-optimizer/$file"
             test ! -L "instant-optimizer/$file"
             cp -- "instant-optimizer/$file" "$staging/$instant/"

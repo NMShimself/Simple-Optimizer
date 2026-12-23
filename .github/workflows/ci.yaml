@@ -45,6 +45,7 @@ jobs:
           for req in [
               "simple-optimizer/README.txt",
               "instant-optimizer/Instant Optimizer.cmd",
+              "instant-optimizer/README.txt",
               "instant-optimizer/AMD Ryzen.pow",
               "instant-optimizer/AMD Ryzen 9 x3D V2.pow",
               "LICENSE",

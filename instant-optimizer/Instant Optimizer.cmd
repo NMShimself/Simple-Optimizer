@@ -1825,7 +1825,7 @@ $presets = [ordered]@{
 		SelectionFade = $true
 		SaveTaskbarThumbnails = $false
 		CursorShadow = $false
-		WindowShadow = $false
+		WindowShadow = $true
 		ShowThumbnails = $true
 		TranslucentSelection = $true
 		DragFullWindows = $true
@@ -2624,7 +2624,7 @@ function Restore-WebView2 {
 
 	Write-Host 'Microsoft Edge WebView2 Runtime: Default...' -ForegroundColor Cyan
 	Write-Host ''
-	Write-Host 'Starting WebView2 processes...' -ForegroundColor Cyan
+	Write-Host 'Stopping WebView2 processes...' -ForegroundColor Cyan
 	Stop-WebViewProcesses | Out-Null
 
 	foreach ($installation in (Get-WebViewInstallations)) {
@@ -2632,7 +2632,7 @@ function Restore-WebView2 {
 			continue
 		}
 
-		Write-Host "Removing ownership and read-only protection from '$($installation.WebViewPath)'..." -ForegroundColor Cyan
+		Write-Host "Restoring ownership and read-only protection from '$($installation.WebViewPath)'..." -ForegroundColor Cyan
 		Set-FolderWritable -Path $installation.WebViewPath | Out-Null
 		Restore-WebViewApplication `
 			-WebViewPath $installation.WebViewPath `
@@ -3224,7 +3224,7 @@ $areas = [ordered]@{
 		Preview = { New-Preview 'off' }
 		Apply = { Set-WebView2 }
 		Menu = [ordered]@{
-			'1' = New-Option 'WebView2 Runtime: Off (CAUTION!! WebView based apps will stop working! (e.g. Whatsapp etc.))' { Set-WebView2 }
+			'1' = New-Option 'WebView2 Runtime: Off (CAUTION! WebView based apps will stop working (e.g. Whatsapp etc.).)' { Set-WebView2 }
 			'2' = New-Option 'WebView2 Runtime: Default (On)' { Set-WebView2 -Default }
 		}
 	}
@@ -3369,10 +3369,11 @@ function Invoke-Area([string]$Id, $Context, [scriptblock]$Action = $areas[$Id].A
 $nvidiaAppPages = [ordered]@{
 	'Graphics > Global Settings' = [ordered]@{
 		'DLSS Override (all entries)' = 'Use 3D app setting'
-		'Smooth motion' = 'Off'
+		'Smooth Motion' = 'Off'
 		'Low Latency Mode' = 'On'
-		'CUDA - GPUs' = 'your NVIDIA card'
+		'CUDA Memory Fallback' = 'Driver Default'
 		'DSR - Factors' = 'Off'
+		'GPU App Assignment' = 'your NVIDIA card'
 		'Image Scaling' = 'Off'
 		'Max Frame Rate' = 'Off'
 		'Monitor Technology' = 'Fixed Refresh'
@@ -3391,13 +3392,13 @@ $nvidiaAppPages = [ordered]@{
 		'Background Application Max Frame Rate' = 'Off'
 		'Multi-Frame Sampled AA (MFAA)' = 'Off'
 		'PhysX' = 'your NVIDIA card'
-		'Texture Filtering - Anisotropic Sample Optimisation' = 'On'
+		'Texture Filtering - Anisotropic Sample Optimization' = 'On'
 		'Texture Filtering - Negative LOD Bias' = 'Allow'
-		'Texture Filtering - Quality' = 'High Performance'
-		'Texture Filtering - Trilinear Optimisation' = 'On'
+		'Texture Filtering - Quality' = 'High performance'
+		'Texture Filtering - Trilinear Optimization' = 'On'
 	}
 	'System > Displays > Scaling' = [ordered]@{
-		'Mode' = 'No scaling'
+		'Mode' = 'No Scaling'
 		'Scaling Device' = 'GPU'
 		'Override the scaling mode set by games and programs' = 'unchecked'
 	}
@@ -3408,7 +3409,8 @@ $nvidiaAppPages = [ordered]@{
 		'NVIDIA overlay' = 'On'
 		'Game filters and Photo mode' = 'Off'
 		'Automatically download drivers' = 'On'
-		'Automatically optimise newly added games and apps' = 'Off'
+		'Automatically optimize newly added games and apps' = 'Off'
+		'Allow Agents to control NVIDIA App' = 'Off'
 		'About: telemetry' = 'Off, if available'
 	}
 }

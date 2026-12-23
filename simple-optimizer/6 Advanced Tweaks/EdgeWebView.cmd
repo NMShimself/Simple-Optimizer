@@ -433,7 +433,7 @@ function Restore-WebView2 {
 
 	Write-Host 'Microsoft Edge WebView2 Runtime: Default...' -ForegroundColor Cyan
 	Write-Host ''
-	Write-Host 'Starting WebView2 processes...' -ForegroundColor Cyan
+	Write-Host 'Stopping WebView2 processes...' -ForegroundColor Cyan
 	Stop-WebViewProcesses | Out-Null
 
 	foreach ($installation in (Get-WebViewInstallations)) {
